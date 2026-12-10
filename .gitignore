@@ -1,0 +1,27 @@
+# Private deployment files and generated test/analysis output.
+__pycache__/
+*.py[cod]
+.venv*/
+.env
+.env.*
+.tools/
+.aws/
+.ssh/
+*.pem
+*.key
+*.tfstate*
+*.tfplan
+.terraform/
+**/recovery_v2/
+**/release_backups/
+**/mainnet/05_global_measurements/results/
+**/provider-cache/
+**/private-*
+**/*discovery*.json
+!collection/discovery.example.json
+mainnetglobal-*.zip
+mainnetcheck-*.zip
+replay-results/
+full-results/
+analysis-results/
+comparison.json

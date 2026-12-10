@@ -1,0 +1,13 @@
+{
+  "independent_full_enumerations": 45,
+  "max_enumeration_loss_difference": 4.547473508864641e-13,
+  "independent_lp_fits": 126,
+  "max_lp_loss_difference": 1.4097167877480388e-10,
+  "screened_vs_unscreened": 30,
+  "deterministic_replays": 12,
+  "bootstrap": 1000,
+  "spatial": 1000,
+  "synthetic": 720,
+  "mixture": 360,
+  "status": "PASS"
+}

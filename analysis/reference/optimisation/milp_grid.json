@@ -1,0 +1,1609 @@
+{
+  "alpha_grid": [
+    1.0,
+    1.5,
+    2.0,
+    2.5,
+    3.0,
+    3.5,
+    4.0
+  ],
+  "elapsed_seconds": 66.11416702000042,
+  "summary": [
+    {
+      "supplier": "rm-eu-a.easy2stake.com",
+      "k": 1,
+      "best": {
+        "supplier": "rm-eu-a.easy2stake.com",
+        "k": 1,
+        "alpha": 3.5,
+        "status": 0,
+        "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "seconds": 0.09342321900021489,
+        "lower_bound": 1349.1305177499999,
+        "mip_gap": 0.0,
+        "loss": 1349.1305177499999,
+        "sites": [
+          22
+        ],
+        "mae": 43.52033928225806,
+        "beta_ms": 14.989019000000098,
+        "catchments": {
+          "22": 31
+        }
+      },
+      "certified_grid": true,
+      "grid_lower_bound": 1349.1305177499999,
+      "sum_solver_seconds": 0.7950785109997014,
+      "solved": 7,
+      "total": 7
+    },
+    {
+      "supplier": "rm-eu-a.easy2stake.com",
+      "k": 2,
+      "best": {
+        "supplier": "rm-eu-a.easy2stake.com",
+        "k": 2,
+        "alpha": 3.5,
+        "status": 0,
+        "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "seconds": 8.068912366000404,
+        "lower_bound": 1361.8640889999815,
+        "mip_gap": 0.0,
+        "loss": 1361.864089,
+        "sites": [
+          21,
+          22
+        ],
+        "mae": 43.93109964516129,
+        "beta_ms": 42.48131050000002,
+        "catchments": {
+          "21": 15,
+          "22": 16
+        }
+      },
+      "certified_grid": true,
+      "grid_lower_bound": 1361.8640889999815,
+      "sum_solver_seconds": 48.441433732000405,
+      "solved": 7,
+      "total": 7
+    },
+    {
+      "supplier": "rm-eu-a.easy2stake.com",
+      "k": 3,
+      "best": {
+        "supplier": "rm-eu-a.easy2stake.com",
+        "k": 3,
+        "alpha": 3.5,
+        "status": 0,
+        "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "seconds": 5.07897959300044,
+        "lower_bound": 1375.3492032572835,
+        "mip_gap": 0.0,
+        "loss": 1375.3492032506274,
+        "sites": [
+          18,
+          21,
+          22
+        ],
+        "mae": 44.3661033306654,
+        "beta_ms": 43.69735000062701,
+        "catchments": {
+          "18": 2,
+          "21": 14,
+          "22": 15
+        }
+      },
+      "certified_grid": true,
+      "grid_lower_bound": 1375.3492032572835,
+      "sum_solver_seconds": 40.76407334200212,
+      "solved": 7,
+      "total": 7
+    },
+    {
+      "supplier": "rm03.kalorius.tech",
+      "k": 1,
+      "best": {
+        "supplier": "rm03.kalorius.tech",
+        "k": 1,
+        "alpha": 3.5,
+        "status": 0,
+        "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "seconds": 0.07511118599995825,
+        "lower_bound": 1328.8313322499998,
+        "mip_gap": 0.0,
+        "loss": 1328.83133225,
+        "sites": [
+          22
+        ],
+        "mae": 42.865526846774195,
+        "beta_ms": 23.951441000000006,
+        "catchments": {
+          "22": 31
+        }
+      },
+      "certified_grid": true,
+      "grid_lower_bound": 1328.8313322499998,
+      "sum_solver_seconds": 0.43401568699937343,
+      "solved": 7,
+      "total": 7
+    },
+    {
+      "supplier": "rm03.kalorius.tech",
+      "k": 2,
+      "best": {
+        "supplier": "rm03.kalorius.tech",
+        "k": 2,
+        "alpha": 3.5,
+        "status": 0,
+        "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "seconds": 5.937628222999592,
+        "lower_bound": 1379.8692239999948,
+        "mip_gap": 0.0,
+        "loss": 1379.8692240000019,
+        "sites": [
+          21,
+          22
+        ],
+        "mae": 44.51191045161296,
+        "beta_ms": 50.72286400000141,
+        "catchments": {
+          "21": 15,
+          "22": 16
+        }
+      },
+      "certified_grid": true,
+      "grid_lower_bound": 1379.8692239999948,
+      "sum_solver_seconds": 42.36346765899998,
+      "solved": 7,
+      "total": 7
+    },
+    {
+      "supplier": "rm03.kalorius.tech",
+      "k": 3,
+      "best": {
+        "supplier": "rm03.kalorius.tech",
+        "k": 3,
+        "alpha": 3.5,
+        "status": 0,
+        "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "seconds": 8.664780496000276,
+        "lower_bound": 1381.1117305000002,
+        "mip_gap": 0.0,
+        "loss": 1381.1117305000002,
+        "sites": [
+          18,
+          21,
+          22
+        ],
+        "mae": 44.55199130645162,
+        "beta_ms": 59.5436462499996,
+        "catchments": {
+          "18": 2,
+          "21": 14,
+          "22": 15
+        }
+      },
+      "certified_grid": true,
+      "grid_lower_bound": 1381.1117305000002,
+      "sum_solver_seconds": 38.627810524997585,
+      "solved": 7,
+      "total": 7
+    },
+    {
+      "supplier": "igniter-nodefleet.relayminer.shannon-mainnet.eu.nodefleet.net",
+      "k": 1,
+      "best": {
+        "supplier": "igniter-nodefleet.relayminer.shannon-mainnet.eu.nodefleet.net",
+        "k": 1,
+        "alpha": 3.5,
+        "status": 0,
+        "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "seconds": 0.10024340200016013,
+        "lower_bound": 1433.6794999999997,
+        "mip_gap": 0.0,
+        "loss": 1433.6795000000002,
+        "sites": [
+          22
+        ],
+        "mae": 46.24772580645162,
+        "beta_ms": 26.704261249999945,
+        "catchments": {
+          "22": 31
+        }
+      },
+      "certified_grid": true,
+      "grid_lower_bound": 1433.6794999999997,
+      "sum_solver_seconds": 0.5831855649994395,
+      "solved": 7,
+      "total": 7
+    },
+    {
+      "supplier": "igniter-nodefleet.relayminer.shannon-mainnet.eu.nodefleet.net",
+      "k": 2,
+      "best": {
+        "supplier": "igniter-nodefleet.relayminer.shannon-mainnet.eu.nodefleet.net",
+        "k": 2,
+        "alpha": 3.5,
+        "status": 0,
+        "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "seconds": 8.240840330000538,
+        "lower_bound": 1504.7285849999994,
+        "mip_gap": 0.0,
+        "loss": 1504.728585,
+        "sites": [
+          16,
+          22
+        ],
+        "mae": 48.53963177419355,
+        "beta_ms": 35.76581725,
+        "catchments": {
+          "16": 13,
+          "22": 18
+        }
+      },
+      "certified_grid": true,
+      "grid_lower_bound": 1504.7285849999994,
+      "sum_solver_seconds": 40.70476379200045,
+      "solved": 7,
+      "total": 7
+    },
+    {
+      "supplier": "igniter-nodefleet.relayminer.shannon-mainnet.eu.nodefleet.net",
+      "k": 3,
+      "best": {
+        "supplier": "igniter-nodefleet.relayminer.shannon-mainnet.eu.nodefleet.net",
+        "k": 3,
+        "alpha": 3.5,
+        "status": 1,
+        "message": "Time limit reached. (HiGHS Status 13: Time limit reached)",
+        "seconds": 10.027970135000032,
+        "lower_bound": 0.0,
+        "mip_gap": 1.0,
+        "loss": 1485.4869932500003,
+        "sites": [
+          16,
+          21,
+          22
+        ],
+        "mae": 47.91893526612904,
+        "beta_ms": 44.15126099999995,
+        "catchments": {
+          "16": 12,
+          "21": 13,
+          "22": 6
+        }
+      },
+      "certified_grid": false,
+      "grid_lower_bound": 0.0,
+      "sum_solver_seconds": 40.552762986000744,
+      "solved": 5,
+      "total": 7
+    }
+  ],
+  "solves": [
+    {
+      "supplier": "rm-eu-a.easy2stake.com",
+      "k": 1,
+      "alpha": 1.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 0.1379971790001946,
+      "lower_bound": 5662.963310499999,
+      "mip_gap": 0.0,
+      "loss": 5662.963310499999,
+      "sites": [
+        21
+      ],
+      "mae": 182.67623582258062,
+      "beta_ms": 352.33684650000004,
+      "catchments": {
+        "21": 31
+      }
+    },
+    {
+      "supplier": "rm-eu-a.easy2stake.com",
+      "k": 1,
+      "alpha": 1.5,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 0.10121004799930233,
+      "lower_bound": 4527.382804,
+      "mip_gap": 0.0,
+      "loss": 4527.382804,
+      "sites": [
+        21
+      ],
+      "mae": 146.04460658064517,
+      "beta_ms": 268.15240600000004,
+      "catchments": {
+        "21": 31
+      }
+    },
+    {
+      "supplier": "rm-eu-a.easy2stake.com",
+      "k": 1,
+      "alpha": 2.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 0.14992787600021984,
+      "lower_bound": 3423.273147,
+      "mip_gap": 0.0,
+      "loss": 3423.2731470000003,
+      "sites": [
+        21
+      ],
+      "mae": 110.42816603225808,
+      "beta_ms": 210.04947899999993,
+      "catchments": {
+        "21": 31
+      }
+    },
+    {
+      "supplier": "rm-eu-a.easy2stake.com",
+      "k": 1,
+      "alpha": 2.5,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 0.13223809600003733,
+      "lower_bound": 2406.17935825,
+      "mip_gap": 0.0,
+      "loss": 2406.179358250001,
+      "sites": [
+        21
+      ],
+      "mae": 77.61868897580648,
+      "beta_ms": 152.11570125000003,
+      "catchments": {
+        "21": 31
+      }
+    },
+    {
+      "supplier": "rm-eu-a.easy2stake.com",
+      "k": 1,
+      "alpha": 3.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 0.0742065829999774,
+      "lower_bound": 1678.9655234999998,
+      "mip_gap": 0.0,
+      "loss": 1678.9655235,
+      "sites": [
+        22
+      ],
+      "mae": 54.160178177419354,
+      "beta_ms": 78.59365300000003,
+      "catchments": {
+        "22": 31
+      }
+    },
+    {
+      "supplier": "rm-eu-a.easy2stake.com",
+      "k": 1,
+      "alpha": 3.5,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 0.09342321900021489,
+      "lower_bound": 1349.1305177499999,
+      "mip_gap": 0.0,
+      "loss": 1349.1305177499999,
+      "sites": [
+        22
+      ],
+      "mae": 43.52033928225806,
+      "beta_ms": 14.989019000000098,
+      "catchments": {
+        "22": 31
+      }
+    },
+    {
+      "supplier": "rm-eu-a.easy2stake.com",
+      "k": 1,
+      "alpha": 4.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 0.10607550999975501,
+      "lower_bound": 1905.8542359999992,
+      "mip_gap": 0.0,
+      "loss": 1905.8542360000001,
+      "sites": [
+        22
+      ],
+      "mae": 61.47916890322581,
+      "beta_ms": 0.0,
+      "catchments": {
+        "22": 31
+      }
+    },
+    {
+      "supplier": "rm-eu-a.easy2stake.com",
+      "k": 2,
+      "alpha": 1.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 5.579410770000322,
+      "lower_bound": 5646.647875999998,
+      "mip_gap": 0.0,
+      "loss": 5646.647876,
+      "sites": [
+        20,
+        24
+      ],
+      "mae": 182.14993148387097,
+      "beta_ms": 321.4201334999996,
+      "catchments": {
+        "20": 28,
+        "24": 3
+      }
+    },
+    {
+      "supplier": "rm-eu-a.easy2stake.com",
+      "k": 2,
+      "alpha": 1.5,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 6.60556694800016,
+      "lower_bound": 4561.356869249999,
+      "mip_gap": 0.0,
+      "loss": 4561.356869249999,
+      "sites": [
+        22,
+        24
+      ],
+      "mae": 147.14054416935483,
+      "beta_ms": 254.60676374999997,
+      "catchments": {
+        "22": 29,
+        "24": 2
+      }
+    },
+    {
+      "supplier": "rm-eu-a.easy2stake.com",
+      "k": 2,
+      "alpha": 2.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 6.704936467000152,
+      "lower_bound": 3470.7923389999623,
+      "mip_gap": 0.0,
+      "loss": 3470.7923390000183,
+      "sites": [
+        22,
+        24
+      ],
+      "mae": 111.96104319354897,
+      "beta_ms": 194.20906099998115,
+      "catchments": {
+        "22": 29,
+        "24": 2
+      }
+    },
+    {
+      "supplier": "rm-eu-a.easy2stake.com",
+      "k": 2,
+      "alpha": 2.5,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 8.622802803000013,
+      "lower_bound": 2537.15549075,
+      "mip_gap": 0.0,
+      "loss": 2537.1554907500004,
+      "sites": [
+        18,
+        23
+      ],
+      "mae": 81.84372550806452,
+      "beta_ms": 133.6578454999999,
+      "catchments": {
+        "18": 3,
+        "23": 28
+      }
+    },
+    {
+      "supplier": "rm-eu-a.easy2stake.com",
+      "k": 2,
+      "alpha": 3.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 6.900355293999382,
+      "lower_bound": 1664.2486219924326,
+      "mip_gap": 0.0,
+      "loss": 1664.248622001887,
+      "sites": [
+        18,
+        22
+      ],
+      "mae": 53.68543941941571,
+      "beta_ms": 78.79582799811286,
+      "catchments": {
+        "18": 2,
+        "22": 29
+      }
+    },
+    {
+      "supplier": "rm-eu-a.easy2stake.com",
+      "k": 2,
+      "alpha": 3.5,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 8.068912366000404,
+      "lower_bound": 1361.8640889999815,
+      "mip_gap": 0.0,
+      "loss": 1361.864089,
+      "sites": [
+        21,
+        22
+      ],
+      "mae": 43.93109964516129,
+      "beta_ms": 42.48131050000002,
+      "catchments": {
+        "21": 15,
+        "22": 16
+      }
+    },
+    {
+      "supplier": "rm-eu-a.easy2stake.com",
+      "k": 2,
+      "alpha": 4.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 5.959449083999971,
+      "lower_bound": 1585.4625959999992,
+      "mip_gap": 0.0,
+      "loss": 1585.4625959999998,
+      "sites": [
+        16,
+        21
+      ],
+      "mae": 51.143954709677416,
+      "beta_ms": 9.503338999999873,
+      "catchments": {
+        "16": 13,
+        "21": 18
+      }
+    },
+    {
+      "supplier": "rm-eu-a.easy2stake.com",
+      "k": 3,
+      "alpha": 1.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 6.457764010000574,
+      "lower_bound": 5606.960641499999,
+      "mip_gap": 0.0,
+      "loss": 5606.9606415,
+      "sites": [
+        18,
+        20,
+        24
+      ],
+      "mae": 180.86969811290322,
+      "beta_ms": 321.420133499999,
+      "catchments": {
+        "18": 7,
+        "20": 22,
+        "24": 2
+      }
+    },
+    {
+      "supplier": "rm-eu-a.easy2stake.com",
+      "k": 3,
+      "alpha": 1.5,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 4.372219834000134,
+      "lower_bound": 4517.85439,
+      "mip_gap": 0.0,
+      "loss": 4517.854390000002,
+      "sites": [
+        18,
+        20,
+        24
+      ],
+      "mae": 145.73723838709685,
+      "beta_ms": 241.57048149999798,
+      "catchments": {
+        "18": 7,
+        "20": 22,
+        "24": 2
+      }
+    },
+    {
+      "supplier": "rm-eu-a.easy2stake.com",
+      "k": 3,
+      "alpha": 2.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 3.8617086910007856,
+      "lower_bound": 3449.390921,
+      "mip_gap": 0.0,
+      "loss": 3449.390921,
+      "sites": [
+        18,
+        22,
+        24
+      ],
+      "mae": 111.27067487096775,
+      "beta_ms": 194.20906099999968,
+      "catchments": {
+        "18": 2,
+        "22": 28,
+        "24": 1
+      }
+    },
+    {
+      "supplier": "rm-eu-a.easy2stake.com",
+      "k": 3,
+      "alpha": 2.5,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 5.089686041999812,
+      "lower_bound": 2494.6898857499996,
+      "mip_gap": 0.0,
+      "loss": 2494.68988575,
+      "sites": [
+        18,
+        20,
+        23
+      ],
+      "mae": 80.47386728225807,
+      "beta_ms": 135.8724102499998,
+      "catchments": {
+        "18": 3,
+        "20": 2,
+        "23": 26
+      }
+    },
+    {
+      "supplier": "rm-eu-a.easy2stake.com",
+      "k": 3,
+      "alpha": 3.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 8.969891566000115,
+      "lower_bound": 1654.5764919999972,
+      "mip_gap": 0.0,
+      "loss": 1654.5764920000029,
+      "sites": [
+        18,
+        22,
+        23
+      ],
+      "mae": 53.373435225806546,
+      "beta_ms": 86.31265300000302,
+      "catchments": {
+        "18": 1,
+        "22": 15,
+        "23": 15
+      }
+    },
+    {
+      "supplier": "rm-eu-a.easy2stake.com",
+      "k": 3,
+      "alpha": 3.5,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 5.07897959300044,
+      "lower_bound": 1375.3492032572835,
+      "mip_gap": 0.0,
+      "loss": 1375.3492032506274,
+      "sites": [
+        18,
+        21,
+        22
+      ],
+      "mae": 44.3661033306654,
+      "beta_ms": 43.69735000062701,
+      "catchments": {
+        "18": 2,
+        "21": 14,
+        "22": 15
+      }
+    },
+    {
+      "supplier": "rm-eu-a.easy2stake.com",
+      "k": 3,
+      "alpha": 4.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 6.93382360600026,
+      "lower_bound": 1545.9747119999845,
+      "mip_gap": 0.0,
+      "loss": 1545.9747120000004,
+      "sites": [
+        16,
+        21,
+        23
+      ],
+      "mae": 49.87015200000001,
+      "beta_ms": 9.503339,
+      "catchments": {
+        "16": 9,
+        "21": 13,
+        "23": 9
+      }
+    },
+    {
+      "supplier": "rm03.kalorius.tech",
+      "k": 1,
+      "alpha": 1.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 0.05258821500046906,
+      "lower_bound": 5674.191594999999,
+      "mip_gap": 0.0,
+      "loss": 5674.191594999999,
+      "sites": [
+        21
+      ],
+      "mae": 183.03843854838706,
+      "beta_ms": 357.97240750000003,
+      "catchments": {
+        "21": 31
+      }
+    },
+    {
+      "supplier": "rm03.kalorius.tech",
+      "k": 1,
+      "alpha": 1.5,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 0.05774050099989836,
+      "lower_bound": 4538.1473325,
+      "mip_gap": 0.0,
+      "loss": 4538.1473325,
+      "sites": [
+        21
+      ],
+      "mae": 146.39184943548386,
+      "beta_ms": 274.25172299999997,
+      "catchments": {
+        "21": 31
+      }
+    },
+    {
+      "supplier": "rm03.kalorius.tech",
+      "k": 1,
+      "alpha": 2.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 0.0510580790005406,
+      "lower_bound": 3429.482745,
+      "mip_gap": 0.0,
+      "loss": 3429.482745,
+      "sites": [
+        21
+      ],
+      "mae": 110.62847564516129,
+      "beta_ms": 211.59386549999996,
+      "catchments": {
+        "21": 31
+      }
+    },
+    {
+      "supplier": "rm03.kalorius.tech",
+      "k": 1,
+      "alpha": 2.5,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 0.05624644099953002,
+      "lower_bound": 2412.11928775,
+      "mip_gap": 0.0,
+      "loss": 2412.1192877500002,
+      "sites": [
+        21
+      ],
+      "mae": 77.81029960483872,
+      "beta_ms": 157.75126225000002,
+      "catchments": {
+        "21": 31
+      }
+    },
+    {
+      "supplier": "rm03.kalorius.tech",
+      "k": 1,
+      "alpha": 3.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 0.07660683899939613,
+      "lower_bound": 1666.6536215,
+      "mip_gap": 0.0,
+      "loss": 1666.6536214999999,
+      "sites": [
+        22
+      ],
+      "mae": 53.76302004838709,
+      "beta_ms": 84.3552925,
+      "catchments": {
+        "22": 31
+      }
+    },
+    {
+      "supplier": "rm03.kalorius.tech",
+      "k": 1,
+      "alpha": 3.5,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 0.07511118599995825,
+      "lower_bound": 1328.8313322499998,
+      "mip_gap": 0.0,
+      "loss": 1328.83133225,
+      "sites": [
+        22
+      ],
+      "mae": 42.865526846774195,
+      "beta_ms": 23.951441000000006,
+      "catchments": {
+        "22": 31
+      }
+    },
+    {
+      "supplier": "rm03.kalorius.tech",
+      "k": 1,
+      "alpha": 4.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 0.064664425999581,
+      "lower_bound": 1835.4542264999995,
+      "mip_gap": 0.0,
+      "loss": 1835.4542265000005,
+      "sites": [
+        22
+      ],
+      "mae": 59.20820085483872,
+      "beta_ms": 0.0,
+      "catchments": {
+        "22": 31
+      }
+    },
+    {
+      "supplier": "rm03.kalorius.tech",
+      "k": 2,
+      "alpha": 1.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 2.3609916470004464,
+      "lower_bound": 5660.540329499979,
+      "mip_gap": 0.0,
+      "loss": 5660.5403295000015,
+      "sites": [
+        20,
+        24
+      ],
+      "mae": 182.59807514516135,
+      "beta_ms": 327.4724675000003,
+      "catchments": {
+        "20": 28,
+        "24": 3
+      }
+    },
+    {
+      "supplier": "rm03.kalorius.tech",
+      "k": 2,
+      "alpha": 1.5,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 3.758706083999641,
+      "lower_bound": 4575.397820749996,
+      "mip_gap": 0.0,
+      "loss": 4575.39782075,
+      "sites": [
+        22,
+        24
+      ],
+      "mae": 147.5934780887097,
+      "beta_ms": 263.9825037500007,
+      "catchments": {
+        "22": 29,
+        "24": 2
+      }
+    },
+    {
+      "supplier": "rm03.kalorius.tech",
+      "k": 2,
+      "alpha": 2.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 7.047620440000173,
+      "lower_bound": 3482.573898499986,
+      "mip_gap": 0.0,
+      "loss": 3482.5738985000016,
+      "sites": [
+        22,
+        24
+      ],
+      "mae": 112.34109350000006,
+      "beta_ms": 201.32540900000063,
+      "catchments": {
+        "22": 29,
+        "24": 2
+      }
+    },
+    {
+      "supplier": "rm03.kalorius.tech",
+      "k": 2,
+      "alpha": 2.5,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 9.566934864999894,
+      "lower_bound": 2528.0515975,
+      "mip_gap": 0.0,
+      "loss": 2528.0515975000017,
+      "sites": [
+        22,
+        24
+      ],
+      "mae": 81.55005153225812,
+      "beta_ms": 151.3243659999988,
+      "catchments": {
+        "22": 29,
+        "24": 2
+      }
+    },
+    {
+      "supplier": "rm03.kalorius.tech",
+      "k": 2,
+      "alpha": 3.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 8.860077244999957,
+      "lower_bound": 1648.2274399999937,
+      "mip_gap": 0.0,
+      "loss": 1648.2274400000022,
+      "sites": [
+        18,
+        22
+      ],
+      "mae": 53.168627096774266,
+      "beta_ms": 88.58871049999783,
+      "catchments": {
+        "18": 2,
+        "22": 29
+      }
+    },
+    {
+      "supplier": "rm03.kalorius.tech",
+      "k": 2,
+      "alpha": 3.5,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 5.937628222999592,
+      "lower_bound": 1379.8692239999948,
+      "mip_gap": 0.0,
+      "loss": 1379.8692240000019,
+      "sites": [
+        21,
+        22
+      ],
+      "mae": 44.51191045161296,
+      "beta_ms": 50.72286400000141,
+      "catchments": {
+        "21": 15,
+        "22": 16
+      }
+    },
+    {
+      "supplier": "rm03.kalorius.tech",
+      "k": 2,
+      "alpha": 4.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 4.831509155000276,
+      "lower_bound": 1558.1152385,
+      "mip_gap": 0.0,
+      "loss": 1558.1152385000003,
+      "sites": [
+        16,
+        21
+      ],
+      "mae": 50.26178188709678,
+      "beta_ms": 16.074396999999998,
+      "catchments": {
+        "16": 13,
+        "21": 18
+      }
+    },
+    {
+      "supplier": "rm03.kalorius.tech",
+      "k": 3,
+      "alpha": 1.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 2.643780476999382,
+      "lower_bound": 5620.8530949999995,
+      "mip_gap": 0.0,
+      "loss": 5620.853095000001,
+      "sites": [
+        18,
+        20,
+        24
+      ],
+      "mae": 181.3178417741936,
+      "beta_ms": 327.47246750000016,
+      "catchments": {
+        "18": 7,
+        "20": 22,
+        "24": 2
+      }
+    },
+    {
+      "supplier": "rm03.kalorius.tech",
+      "k": 3,
+      "alpha": 1.5,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 4.43881889199929,
+      "lower_bound": 4550.096992,
+      "mip_gap": 0.0,
+      "loss": 4550.096991999999,
+      "sites": [
+        18,
+        20,
+        24
+      ],
+      "mae": 146.7773223225806,
+      "beta_ms": 247.33212099999994,
+      "catchments": {
+        "18": 7,
+        "20": 22,
+        "24": 2
+      }
+    },
+    {
+      "supplier": "rm03.kalorius.tech",
+      "k": 3,
+      "alpha": 2.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 5.008571426999879,
+      "lower_bound": 3461.1724804999985,
+      "mip_gap": 0.0,
+      "loss": 3461.1724805000003,
+      "sites": [
+        18,
+        22,
+        24
+      ],
+      "mae": 111.65072517741936,
+      "beta_ms": 201.3254090000001,
+      "catchments": {
+        "18": 2,
+        "22": 28,
+        "24": 1
+      }
+    },
+    {
+      "supplier": "rm03.kalorius.tech",
+      "k": 3,
+      "alpha": 2.5,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 4.976277676999416,
+      "lower_bound": 2501.2998249999996,
+      "mip_gap": 0.0,
+      "loss": 2501.299825,
+      "sites": [
+        18,
+        22,
+        24
+      ],
+      "mae": 80.68709112903225,
+      "beta_ms": 151.32436600000014,
+      "catchments": {
+        "18": 2,
+        "22": 28,
+        "24": 1
+      }
+    },
+    {
+      "supplier": "rm03.kalorius.tech",
+      "k": 3,
+      "alpha": 3.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 5.419050044999494,
+      "lower_bound": 1646.9540294999986,
+      "mip_gap": 0.0,
+      "loss": 1646.9540294999995,
+      "sites": [
+        18,
+        22,
+        23
+      ],
+      "mae": 53.12754933870966,
+      "beta_ms": 93.74207399999999,
+      "catchments": {
+        "18": 1,
+        "22": 15,
+        "23": 15
+      }
+    },
+    {
+      "supplier": "rm03.kalorius.tech",
+      "k": 3,
+      "alpha": 3.5,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 8.664780496000276,
+      "lower_bound": 1381.1117305000002,
+      "mip_gap": 0.0,
+      "loss": 1381.1117305000002,
+      "sites": [
+        18,
+        21,
+        22
+      ],
+      "mae": 44.55199130645162,
+      "beta_ms": 59.5436462499996,
+      "catchments": {
+        "18": 2,
+        "21": 14,
+        "22": 15
+      }
+    },
+    {
+      "supplier": "rm03.kalorius.tech",
+      "k": 3,
+      "alpha": 4.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 7.476531510999848,
+      "lower_bound": 1518.6273544999892,
+      "mip_gap": 0.0,
+      "loss": 1518.6273545000008,
+      "sites": [
+        16,
+        21,
+        23
+      ],
+      "mae": 48.98797917741938,
+      "beta_ms": 16.07439699999957,
+      "catchments": {
+        "16": 9,
+        "21": 13,
+        "23": 9
+      }
+    },
+    {
+      "supplier": "igniter-nodefleet.relayminer.shannon-mainnet.eu.nodefleet.net",
+      "k": 1,
+      "alpha": 1.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 0.06052152200027194,
+      "lower_bound": 5467.5601535,
+      "mip_gap": 0.0,
+      "loss": 5467.5601535000005,
+      "sites": [
+        21
+      ],
+      "mae": 176.37290817741936,
+      "beta_ms": 355.1914055,
+      "catchments": {
+        "21": 31
+      }
+    },
+    {
+      "supplier": "igniter-nodefleet.relayminer.shannon-mainnet.eu.nodefleet.net",
+      "k": 1,
+      "alpha": 1.5,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 0.09172952799963241,
+      "lower_bound": 4411.88564825,
+      "mip_gap": 0.0,
+      "loss": 4411.88564825,
+      "sites": [
+        21
+      ],
+      "mae": 142.31889187903224,
+      "beta_ms": 263.84847075000005,
+      "catchments": {
+        "21": 31
+      }
+    },
+    {
+      "supplier": "igniter-nodefleet.relayminer.shannon-mainnet.eu.nodefleet.net",
+      "k": 1,
+      "alpha": 2.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 0.07529173999955674,
+      "lower_bound": 3398.1183089999986,
+      "mip_gap": 0.0,
+      "loss": 3398.118309000001,
+      "sites": [
+        22
+      ],
+      "mae": 109.61671964516133,
+      "beta_ms": 209.43864399999893,
+      "catchments": {
+        "22": 31
+      }
+    },
+    {
+      "supplier": "igniter-nodefleet.relayminer.shannon-mainnet.eu.nodefleet.net",
+      "k": 1,
+      "alpha": 2.5,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 0.0786287490000177,
+      "lower_bound": 2478.69420875,
+      "mip_gap": 0.0,
+      "loss": 2478.69420875,
+      "sites": [
+        23
+      ],
+      "mae": 79.9578777016129,
+      "beta_ms": 143.69823024999994,
+      "catchments": {
+        "23": 31
+      }
+    },
+    {
+      "supplier": "igniter-nodefleet.relayminer.shannon-mainnet.eu.nodefleet.net",
+      "k": 1,
+      "alpha": 3.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 0.09073438500035991,
+      "lower_bound": 1651.4369105,
+      "mip_gap": 0.0,
+      "loss": 1651.4369104999998,
+      "sites": [
+        22
+      ],
+      "mae": 53.2721584032258,
+      "beta_ms": 93.79189199999996,
+      "catchments": {
+        "22": 31
+      }
+    },
+    {
+      "supplier": "igniter-nodefleet.relayminer.shannon-mainnet.eu.nodefleet.net",
+      "k": 1,
+      "alpha": 3.5,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 0.10024340200016013,
+      "lower_bound": 1433.6794999999997,
+      "mip_gap": 0.0,
+      "loss": 1433.6795000000002,
+      "sites": [
+        22
+      ],
+      "mae": 46.24772580645162,
+      "beta_ms": 26.704261249999945,
+      "catchments": {
+        "22": 31
+      }
+    },
+    {
+      "supplier": "igniter-nodefleet.relayminer.shannon-mainnet.eu.nodefleet.net",
+      "k": 1,
+      "alpha": 4.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 0.08603623899944068,
+      "lower_bound": 1971.278897,
+      "mip_gap": 0.0,
+      "loss": 1971.2788970000001,
+      "sites": [
+        22
+      ],
+      "mae": 63.58964183870968,
+      "beta_ms": 0.0,
+      "catchments": {
+        "22": 31
+      }
+    },
+    {
+      "supplier": "igniter-nodefleet.relayminer.shannon-mainnet.eu.nodefleet.net",
+      "k": 2,
+      "alpha": 1.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 2.7920460759996786,
+      "lower_bound": 5441.8905830000085,
+      "mip_gap": 0.0,
+      "loss": 5441.89058300001,
+      "sites": [
+        20,
+        24
+      ],
+      "mae": 175.54485751612935,
+      "beta_ms": 336.6183725000101,
+      "catchments": {
+        "20": 28,
+        "24": 3
+      }
+    },
+    {
+      "supplier": "igniter-nodefleet.relayminer.shannon-mainnet.eu.nodefleet.net",
+      "k": 2,
+      "alpha": 1.5,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 3.4363353449998613,
+      "lower_bound": 4349.903645749972,
+      "mip_gap": 0.0,
+      "loss": 4349.9036457500015,
+      "sites": [
+        22,
+        24
+      ],
+      "mae": 140.31947244354845,
+      "beta_ms": 276.5009332499991,
+      "catchments": {
+        "22": 29,
+        "24": 2
+      }
+    },
+    {
+      "supplier": "igniter-nodefleet.relayminer.shannon-mainnet.eu.nodefleet.net",
+      "k": 2,
+      "alpha": 2.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 5.721241289999853,
+      "lower_bound": 3287.121104,
+      "mip_gap": 0.0,
+      "loss": 3287.1211040000003,
+      "sites": [
+        22,
+        24
+      ],
+      "mae": 106.03616464516129,
+      "beta_ms": 209.4386440000001,
+      "catchments": {
+        "22": 29,
+        "24": 2
+      }
+    },
+    {
+      "supplier": "igniter-nodefleet.relayminer.shannon-mainnet.eu.nodefleet.net",
+      "k": 2,
+      "alpha": 2.5,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 5.9169350330003,
+      "lower_bound": 2420.544402499998,
+      "mip_gap": 0.0,
+      "loss": 2420.5444025000006,
+      "sites": [
+        18,
+        23
+      ],
+      "mae": 78.08207750000003,
+      "beta_ms": 143.69823024999945,
+      "catchments": {
+        "18": 3,
+        "23": 28
+      }
+    },
+    {
+      "supplier": "igniter-nodefleet.relayminer.shannon-mainnet.eu.nodefleet.net",
+      "k": 2,
+      "alpha": 3.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 9.814399574999698,
+      "lower_bound": 1647.7168934999993,
+      "mip_gap": 0.0,
+      "loss": 1647.7168935,
+      "sites": [
+        18,
+        22
+      ],
+      "mae": 53.152157854838705,
+      "beta_ms": 97.00106249999986,
+      "catchments": {
+        "18": 2,
+        "22": 29
+      }
+    },
+    {
+      "supplier": "igniter-nodefleet.relayminer.shannon-mainnet.eu.nodefleet.net",
+      "k": 2,
+      "alpha": 3.5,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 8.240840330000538,
+      "lower_bound": 1504.7285849999994,
+      "mip_gap": 0.0,
+      "loss": 1504.728585,
+      "sites": [
+        16,
+        22
+      ],
+      "mae": 48.53963177419355,
+      "beta_ms": 35.76581725,
+      "catchments": {
+        "16": 13,
+        "22": 18
+      }
+    },
+    {
+      "supplier": "igniter-nodefleet.relayminer.shannon-mainnet.eu.nodefleet.net",
+      "k": 2,
+      "alpha": 4.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 4.782966143000522,
+      "lower_bound": 1708.134000999987,
+      "mip_gap": 0.0,
+      "loss": 1708.134001,
+      "sites": [
+        20,
+        21
+      ],
+      "mae": 55.10109680645161,
+      "beta_ms": 0.0,
+      "catchments": {
+        "20": 14,
+        "21": 17
+      }
+    },
+    {
+      "supplier": "igniter-nodefleet.relayminer.shannon-mainnet.eu.nodefleet.net",
+      "k": 3,
+      "alpha": 1.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 2.863310478999665,
+      "lower_bound": 5402.203348500016,
+      "mip_gap": 0.0,
+      "loss": 5402.203348500001,
+      "sites": [
+        18,
+        20,
+        24
+      ],
+      "mae": 174.26462414516132,
+      "beta_ms": 336.6183725000001,
+      "catchments": {
+        "18": 7,
+        "20": 22,
+        "24": 2
+      }
+    },
+    {
+      "supplier": "igniter-nodefleet.relayminer.shannon-mainnet.eu.nodefleet.net",
+      "k": 3,
+      "alpha": 1.5,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 2.7505479860001287,
+      "lower_bound": 4320.829321249999,
+      "mip_gap": 0.0,
+      "loss": 4320.829321250002,
+      "sites": [
+        18,
+        20,
+        24
+      ],
+      "mae": 139.3815910080646,
+      "beta_ms": 260.8504317499998,
+      "catchments": {
+        "18": 7,
+        "20": 22,
+        "24": 2
+      }
+    },
+    {
+      "supplier": "igniter-nodefleet.relayminer.shannon-mainnet.eu.nodefleet.net",
+      "k": 3,
+      "alpha": 2.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 4.070605601000352,
+      "lower_bound": 3249.886779,
+      "mip_gap": 0.0,
+      "loss": 3249.886779,
+      "sites": [
+        18,
+        23,
+        24
+      ],
+      "mae": 104.83505738709677,
+      "beta_ms": 206.90169600000007,
+      "catchments": {
+        "18": 3,
+        "23": 26,
+        "24": 2
+      }
+    },
+    {
+      "supplier": "igniter-nodefleet.relayminer.shannon-mainnet.eu.nodefleet.net",
+      "k": 3,
+      "alpha": 2.5,
+      "status": 1,
+      "message": "Time limit reached. (HiGHS Status 13: Time limit reached)",
+      "seconds": 10.04213155800062,
+      "lower_bound": 620.7699358668559,
+      "mip_gap": 0.7402818393633531,
+      "loss": 2390.1676122500003,
+      "sites": [
+        18,
+        20,
+        23
+      ],
+      "mae": 77.10218104032259,
+      "beta_ms": 153.00345075000035,
+      "catchments": {
+        "18": 3,
+        "20": 2,
+        "23": 26
+      }
+    },
+    {
+      "supplier": "igniter-nodefleet.relayminer.shannon-mainnet.eu.nodefleet.net",
+      "k": 3,
+      "alpha": 3.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 4.1550393649995385,
+      "lower_bound": 1615.3337954999995,
+      "mip_gap": 0.0,
+      "loss": 1615.3337954999995,
+      "sites": [
+        18,
+        22,
+        23
+      ],
+      "mae": 52.107541790322564,
+      "beta_ms": 105.3461765,
+      "catchments": {
+        "18": 1,
+        "22": 15,
+        "23": 15
+      }
+    },
+    {
+      "supplier": "igniter-nodefleet.relayminer.shannon-mainnet.eu.nodefleet.net",
+      "k": 3,
+      "alpha": 3.5,
+      "status": 1,
+      "message": "Time limit reached. (HiGHS Status 13: Time limit reached)",
+      "seconds": 10.027970135000032,
+      "lower_bound": 0.0,
+      "mip_gap": 1.0,
+      "loss": 1485.4869932500003,
+      "sites": [
+        16,
+        21,
+        22
+      ],
+      "mae": 47.91893526612904,
+      "beta_ms": 44.15126099999995,
+      "catchments": {
+        "16": 12,
+        "21": 13,
+        "22": 6
+      }
+    },
+    {
+      "supplier": "igniter-nodefleet.relayminer.shannon-mainnet.eu.nodefleet.net",
+      "k": 3,
+      "alpha": 4.0,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "seconds": 6.6431578620004075,
+      "lower_bound": 1708.4653134999985,
+      "mip_gap": 0.0,
+      "loss": 1708.4653135000005,
+      "sites": [
+        16,
+        21,
+        23
+      ],
+      "mae": 55.11178430645163,
+      "beta_ms": 29.669449499999974,
+      "catchments": {
+        "16": 9,
+        "21": 13,
+        "23": 9
+      }
+    }
+  ]
+}

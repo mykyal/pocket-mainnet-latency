@@ -1,0 +1,44 @@
+{
+  "original_release": "mainnet-recovery-2.0.1",
+  "original_release_archive_sha256": "1991ad53c065a58a23e8d073d772f176b9df64a7a5b651516ab6a5ecf73268bb",
+  "original_manifest_sha256": "fb55f6e1a01051ae06c27a2ccdef51da7182d185d1c3398647327e445eceb5ad",
+  "original_source_hashes": {
+    "mainnet/04_aws_pilot/prepare_mainnet_pilot.py": "f8bd29f74a9733c4eeb9867f31ad621536564d552e893fe0f9e1c58dfea71335",
+    "public_tool/campaign_diagnostics.py": "abe3771009bda6d1a39aa6331f5ed97627554a50081f7eddddcde03be4679100",
+    "public_tool/campaign_evidence.py": "1095712a3ee7c2f300458280aea0cd37958554318d874a9f04a4ac45f418cb53",
+    "public_tool/campaign_infrastructure.py": "ba4f206a04dccb1c101df8aeb2e07ce8b4be84ee090c7d0734030bcaa56f6302",
+    "public_tool/discover.py": "086d578104dc104579d6f1a80bf2852ffb69806aa120c16390733c87cdee4b4a",
+    "public_tool/export_mainnet_observations.py": "a817347aa38c892ce5c519334b89356317cec06ea49e76d7aadecf5f090a5502",
+    "public_tool/global_mainnet_controller.py": "a9a3c1601d569e3add63e59f1f1687d50d6706f96ff340e0698dfd79d7dea6e8",
+    "public_tool/global_mainnet_execution_gate.py": "1a94cd43ca0d0c545fb255b6c0990dffc0ef8e0d029e5eb37c69b7ec46bbf41f",
+    "public_tool/global_mainnet_infrastructure.py": "f871e9843de5566c7319140f6b7e8a4b9e5031a3630ac15fb7430f5cc6efafbb",
+    "public_tool/global_mainnet_lifecycle.py": "c52d1be4b04f7e1d9bb03e7c9774e369c19f3ae01d4295f86556927569d30826",
+    "public_tool/global_mainnet_resilience.py": "0cdb7bf430fa400e72a7086188d3d51fcd54072fccae1bcbbca4176ab03acb11",
+    "public_tool/global_mainnet_transport.py": "7e076e8cac14a65a3c3a4da805cc6b5e10ca1ccc7aedab4c1a739375477eaa24",
+    "public_tool/launch.py": "a4768ca34793eedab123355d3d7f918e8eb77d085cf7663a9e8a7fcde3d8af0a",
+    "public_tool/launch_mainnet_campaign.py": "134177271778aeff79f1aebccf6f634fc0580d25745ad4d6eefc698a72707877",
+    "public_tool/mainnet_aws_lifecycle.py": "8b7ff98599813c9e3d9cc08c4cb6548969042e1f056fc9f9e83f27f83da89d26",
+    "public_tool/mainnet_worker.py": "bb720342511e162778f85af6e97d2088daaece7a3f4a76e624dcf0483f2cef3b",
+    "public_tool/measurement_contract.py": "84b795593933b5964ef80bd2669aee1b8deadaa8b445ea856a06fe7ced9cd563",
+    "public_tool/pilot_bridge.py": "cdfca59f781a76cb99f7285b9f5a277dafc5fde42f7149522d6fd1080ba44f80",
+    "public_tool/plan_mainnet_global.py": "f7f63a5cb2dc42bc3d52296ce1ee98ffcb4cef052efad5ca3ce1bbfc04d4c394",
+    "public_tool/prepare_mainnet_global.py": "12d3b0249cf0f85db1bb275328436cd38228d55cc1774db0db135d9c4c746f84",
+    "public_tool/refresh_mainnet_global_preflight.py": "cee5667ed642ea7e187e7cc98f2bfd824c1daec3412404e56d912516c5e7d153",
+    "public_tool/regional_transport.py": "2b86fa287bb2aaeaa0459593810f28427ffa39f9e74793666d44ca922122a258",
+    "public_tool/review_mainnet_global_cost.py": "80ddaba6653426da973d9c3342131daa4780e731759331b4e928d9d20b998ca5",
+    "public_tool/run_mainnet_global.py": "c34d7c5770386b22340075a709c74158cc347f25c18363d16805c88a00391cad",
+    "public_tool/run_mainnet_pilot.py": "83b14bd9e1fc21ce5f8cc651d87071385c9c66dbf1b01798bdd256197f786d45"
+  },
+  "template_modified_files": [
+    "public_tool/campaign_evidence.py",
+    "public_tool/refresh_mainnet_global_preflight.py",
+    "public_tool/review_mainnet_global_cost.py",
+    "public_tool/global_mainnet_infrastructure.py",
+    "mainnet/04_aws_pilot/prepare_mainnet_pilot.py"
+  ],
+  "removed_files": [
+    "original account-bound global_launch_plan.json",
+    "original campaign_release.json; regenerated locally"
+  ],
+  "status": "Public source template only. Generated per-account project is a new unqualified derivative, not the successful historical release."
+}

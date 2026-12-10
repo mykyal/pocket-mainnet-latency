@@ -1,0 +1,22 @@
+name: Offline verification
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: analysis/requirements.txt
+      - run: python -m pip install -r analysis/requirements.txt
+      - run: python tests/test_science.py
+      - run: python tests/test_public_release.py
+      - run: python analysis/analyse_mainnet.py --output replay-results --replay-reference
