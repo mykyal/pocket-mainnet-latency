@@ -14,7 +14,7 @@ Independent audit of the 7 December 2026 campaign.
 
 **Environment.** Linux x86-64, Python 3.12.16, NumPy 2.3.5, pandas 2.2.3, SciPy 1.17.0, Matplotlib 3.10.8, g++ 14.2.0 and bundled HiGHS. An isolated venv was seeded from installed distributions because the package index was unavailable in the workspace. Pip’s dependency check passed. The historical reference used Python 3.13.5. The normal index installation, CI on GitHub and full browser rendering were not independently verified in this environment.
 
-**Bound checks.** Fit comparisons use 1e-5 ms for LP summed loss and 1e-8 ms for fold predictions. Existing scripts check fixed-alpha objectives and encode solver time limits separately. Small float, runtime and solver metadata changes can occur. Read the corrected all-K pair condition in [the optimisation notes](../analysis/docs/optimisation-method.md). Original retained conflict counts are unchanged.
+**Bound checks.** Fit comparisons use 1e-5 ms for LP summed loss and 1e-8 ms for fold predictions. Existing scripts check fixed-alpha objectives and encode solver time limits separately. The replay checks saved files with exact hashes and recomputed values with a 1e-8 absolute tolerance. Seeds, sample indices and fitted sites must match exactly. A different out-of-bag model count is accepted only if both choices tie within that tolerance in both score vectors. The verification record reports the maximum numeric difference and the number of equivalent ties. Read the corrected all-K pair condition in [the optimisation notes](../analysis/docs/optimisation-method.md). Original retained conflict counts are unchanged.
 
 **Frozen data SHA-256** `b8cb89b44c89f89feb607aa79b1b41e7eb27615b2ad013eabfe95d9940382ecd`
 

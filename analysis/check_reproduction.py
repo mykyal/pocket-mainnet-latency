@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from independent_lad import affine_fit
+from methods.replay_checks import REPLAY_ABS_TOL, compare_replay, is_best_oob_choice
 
 REFERENCE = Path(__file__).resolve().parent / "reference"
 
@@ -21,7 +22,7 @@ def load(path):
     return json.loads(path.read_text())
 
 
-def numeric_match(a, b, atol=1e-8):
+def numeric_match(a, b, atol=REPLAY_ABS_TOL):
     return np.allclose(a,b,rtol=0,atol=atol)
 
 
@@ -66,7 +67,7 @@ def validate_folds(q, validation, retained):
         require(r["test_indices"]==indices,"Wrong holdout indices")
         err=float(np.max(abs(np.array(r["predicted"])-np.array(old[key]["predicted"]))))
         max_err=max(max_err,err)
-        require(err<=1e-8,"Retained fold predictions differ")
+        require(err<=REPLAY_ABS_TOL,"Retained fold predictions differ")
         require(numeric_match(r["observed"],test) and numeric_match(r["predicted"],prediction(fit,cal)),
                 "Wrong holdout response or calibration")
         train_loss=float(np.abs(t-prediction(fit,d)).sum())
@@ -113,8 +114,9 @@ def bootstrap_scores(q, roots):
                 else:
                     errs=[np.mean(abs(q["T_pooled_ms"][si,omitted,0]-prediction(f,q["D_pooled_ms"][omitted])))
                           for f in rec["fits"]]
-                k=int(np.argmin(errs))+1
-                require(numeric_match(errs,rec["oob_mae"]) and rec["oob_k"]==k,"Out-of-bag MAE or K differs")
+                k=rec["oob_k"]
+                require(numeric_match(errs,rec["oob_mae"]) and is_best_oob_choice(k,errs),
+                        "Out-of-bag MAE or K differs")
                 hits[si][k]+=1
         counts[name]={"draws":len(records),"eligible":eligible,"winners":hits,"conditional_k1_sites":sites}
     return counts
@@ -123,25 +125,40 @@ def bootstrap_scores(q, roots):
 def reference_comparison(results):
     filenames=("bootstrap.json","spatial_bootstrap.json","sensitivity.json",
                "diagnostics.json","synthetic.json","mixture.json")
-    equal=[]
+    equal = []
+    uncertainty_checks = {}
     for name in filenames:
-        require((REFERENCE/"uncertainty"/name).read_bytes()==(results/"uncertainty"/name).read_bytes(),
-                f"Frozen-seed results differ: {name}")
-        equal.append(name)
+        expected = (REFERENCE/"uncertainty"/name).read_bytes()
+        actual = (results/"uncertainty"/name).read_bytes()
+        if actual == expected:
+            equal.append(name)
+            delta, ties = 0.0, 0
+        else:
+            delta, ties = compare_replay(json.loads(actual), json.loads(expected), name)
+        uncertainty_checks[name] = dict(max_abs_numeric_difference=delta, equivalent_oob_ties=ties)
     old_res=load(REFERENCE/"optimisation/results.json")["results"]
     new_res=load(results/"optimisation/results.json")["results"]
     require(len(new_res)==len(old_res)==9,"Missing pooled fits")
     for old,new in zip(old_res,new_res):
         require((old["supplier"],old["k"])==(new["supplier"],new["k"]),"Wrong pooled fit key")
-        require(old["exact"]==new["exact"] and old["top10"]==new["top10"],"Pooled objective or top 10 differs")
-        for label in ("A","B"):
-            for ha,hb in zip(old["algorithms"][label]["runs"],new["algorithms"][label]["runs"],strict=True):
-                require({k:v for k,v in ha.items() if k!="seconds"}=={k:v for k,v in hb.items() if k!="seconds"},
-                        "A/B run differs")
+        label = f"optimisation {old['supplier']} K={old['k']}"
+        compare_replay(new["exact"], old["exact"], f"{label}.exact")
+        compare_replay(new["top10"], old["top10"], f"{label}.top10")
+        for method in ("A", "B"):
+            old_runs = old["algorithms"][method]["runs"]
+            new_runs = new["algorithms"][method]["runs"]
+            for i, (previous, fresh) in enumerate(zip(old_runs, new_runs, strict=True)):
+                compare_replay(
+                    {k: v for k, v in fresh.items() if k != "seconds"},
+                    {k: v for k, v in previous.items() if k != "seconds"},
+                    f"{label}.{method}[{i}]",
+                )
         if new["C"]["status"]==old["C"]["status"]==0:
             require(abs(new["C"]["loss"]-old["C"]["loss"])<1e-5,"Fixed-alpha certified objective differs")
     return {
         "byte_equal_uncertainty_records":equal,
+        "replay_numeric_abs_tolerance":REPLAY_ABS_TOL,
+        "uncertainty_checks":uncertainty_checks,
         "algorithm_matches":{k:sum(r["algorithms"][k]["optimal_runs"] for r in new_res) for k in ("A","B")},
         "certified_fixed_alpha":sum(r["C"]["status"]==0 for r in new_res),
         "certified_grid":sum(r["status"]==0 for r in load(results/"optimisation/milp_grid.json")["solves"]),

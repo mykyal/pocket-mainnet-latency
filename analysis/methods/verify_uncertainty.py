@@ -8,6 +8,7 @@ from fast_fit import fit,predict,COMB
 import optimise_mainnet as orig
 from uncertainty import Q,T,D,TS,DS,A,B,R,KS,bootstrap,variant,synthetic,mixture,VARIANTS
 from spatial_diagnostics import spatial,MACRO
+from replay_checks import REPLAY_ABS_TOL, compare_replay
 P=Path(__file__).resolve().parent
 
 def check(job):
@@ -44,10 +45,24 @@ def main():
     meta=json.loads((p/'run_metadata.json').read_text());assert meta['input_sha256']==hashlib.sha256((P/'model_inputs.npz').read_bytes()).hexdigest()
     boot=json.loads((p/'bootstrap.json').read_text());syn=json.loads((p/'synthetic.json').read_text());mix=json.loads((p/'mixture.json').read_text());sp=json.loads((p/'spatial_bootstrap.json').read_text())['replicates']
     assert len(boot)==meta['bootstrap'] and len(syn)==12*meta['synthetic_per_cell'] and len(mix)==6*meta['synthetic_per_cell'];assert len({r['replicate'] for r in boot})==len(boot)
-    for i in (0,len(boot)//2,len(boot)-1): assert bootstrap(i)==boot[i]
-    for i in (0,len(sp)//2,len(sp)-1):assert spatial(i)==sp[i]
-    for i in (0,len(syn)//2,len(syn)-1):r=syn[i];assert synthetic((r['scenario'],r['true_k'],r['replicate']))==r
-    for i in (0,len(mix)//2,len(mix)-1):assert mixture(i)==mix[i]
-    out=dict(independent_full_enumerations=len(jobs),max_enumeration_loss_difference=max(diffs),independent_lp_fits=lp_count,max_lp_loss_difference=max_lp,screened_vs_unscreened=screen,deterministic_replays=12,bootstrap=len(boot),spatial=len(sp),synthetic=len(syn),mixture=len(mix),status='PASS')
+    replay_comparisons = []
+    for name, records, recompute in (
+        ("bootstrap", boot, bootstrap),
+        ("spatial_bootstrap", sp, spatial),
+        ("synthetic", syn, synthetic),
+        ("mixture", mix, mixture),
+    ):
+        for i in (0, len(records)//2, len(records)-1):
+            saved = records[i]
+            argument = (saved["scenario"], saved["true_k"], saved["replicate"]) if name == "synthetic" else i
+            replay_comparisons.append(compare_replay(recompute(argument), saved, f"{name}[{i}]"))
+    out = dict(
+        independent_full_enumerations=len(jobs), max_enumeration_loss_difference=max(diffs),
+        independent_lp_fits=lp_count, max_lp_loss_difference=max_lp, screened_vs_unscreened=screen,
+        deterministic_replays=len(replay_comparisons), replay_numeric_abs_tolerance=REPLAY_ABS_TOL,
+        max_replay_numeric_difference=max(delta for delta, _ in replay_comparisons),
+        equivalent_replay_oob_ties=sum(ties for _, ties in replay_comparisons),
+        bootstrap=len(boot), spatial=len(sp), synthetic=len(syn), mixture=len(mix), status="PASS",
+    )
     (p/'verification.json').write_text(json.dumps(out,indent=2)+'\n');print(out,flush=True)
 if __name__=='__main__':main()

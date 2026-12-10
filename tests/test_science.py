@@ -24,6 +24,7 @@ from measurement_contract import validate
 from calibration_diagnostics import pair_envelope
 from check_reproduction import fold_data
 from independent_lad import affine_fit, exhaustive
+from replay_checks import compare_replay
 from optimise_mainnet import exact, fixed_alpha_milp, heuristic
 from routing_stress import generate, SCENARIOS
 
@@ -66,6 +67,32 @@ class AttributionTests(unittest.TestCase):
         self.assertFalse(check(response.replace(b'"id":5',b'"id":6'),log,300000)["accepted"])
         self.assertFalse(check(response,log.replace(b"//a.example",b"//b.example"),300000)["accepted"])
         self.assertFalse(check(response,log,199999)["accepted"])
+
+
+class ReplayComparisonTests(unittest.TestCase):
+    def test_rounding_and_substantive_differences(self):
+        reference = {"windows": [0, 1, 1], "fits": [{"sites": [2], "loss": 1330.0}]}
+        rounded = {**reference, "fits": [{"sites": [2], "loss": 1330.0 + 9e-13}]}
+        delta, ties = compare_replay(rounded, reference, "bootstrap[0]")
+        self.assertGreater(delta, 0)
+        self.assertEqual(ties, 0)
+        for changed, field in (
+            ({**reference, "windows": [1, 0, 1]}, r"windows\[0\]"),
+            ({**reference, "fits": [{"sites": [3], "loss": 1330.0}]}, r"sites\[0\]"),
+            ({**reference, "fits": [{"sites": [2], "loss": 1330.001}]}, "loss"),
+            ({**reference, "fits": [{"sites": [2], "loss": float("nan")}]}, "loss"),
+        ):
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, field):
+                compare_replay(changed, reference, "bootstrap[0]")
+
+    def test_out_of_bag_tie_requires_both_score_vectors_to_agree(self):
+        reference = {"oob_mae": [61.9, 45.8, 45.8], "oob_k": 2}
+        rounded = {"oob_mae": [61.9, 45.8, 45.8 - 2e-14], "oob_k": 3}
+        self.assertEqual(compare_replay(rounded, reference, "spatial[60]")[1], 1)
+        with self.assertRaisesRegex(ValueError, "oob_k"):
+            compare_replay({**rounded, "oob_k": 1}, reference, "spatial[60]")
+        with self.assertRaisesRegex(ValueError, "oob_mae"):
+            compare_replay({"oob_mae": [61.9, 49.8, 45.8], "oob_k": 3}, reference, "spatial[60]")
 
 
 class ModelTests(unittest.TestCase):
