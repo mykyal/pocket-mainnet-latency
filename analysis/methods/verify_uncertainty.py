@@ -9,19 +9,21 @@ import optimise_mainnet as orig
 from uncertainty import Q,T,D,TS,DS,A,B,R,KS,bootstrap,variant,synthetic,mixture,VARIANTS
 from spatial_diagnostics import spatial,MACRO
 from replay_checks import REPLAY_ABS_TOL, compare_replay
+from weighting import weights_for
 P=Path(__file__).resolve().parent
 
 def check(job):
-    t,d,k=job; f=fit(t,d,k); g,_=orig.exact(t,d,k); assert abs(f['loss']-g['loss'])<1e-5,(f,g); return abs(f['loss']-g['loss'])
+    t,d,k,w=job; f=fit(t,d,k,w=w); g,_=orig.exact(t,d,k,w); assert abs(f['loss']-g['loss'])<1e-5,(f,g); return abs(f['loss']-g['loss'])
 def main():
     p=argparse.ArgumentParser();p.add_argument('--results',type=Path,default=P/'results');p.add_argument('--workers',type=int,default=4);a=p.parse_args();p=a.results
     rng=np.random.default_rng(98421); jobs=[]
     # Real pooled and individual sessions, synthetic and duplicated/resampled origins, plus even n.
     for s in range(3):
-        for k in KS:jobs.append((T[s,:,0],D,k))
+        for k in KS:jobs.append((T[s,:,0],D,k,weights_for(T[s,:,0])))
     for i in range(12):
         s=i%3;w=i%6;idx=rng.integers(0,31,31+i%2) if i%2 else np.arange(31);t=TS[s,idx,w,0]+rng.normal(0,15,len(idx));d=DS[w][idx]
-        for k in KS:jobs.append((t,d,k))
+        # Perturbed values can approach zero; relative mode reuses the unperturbed weights.
+        for k in KS:jobs.append((t,d,k,weights_for(TS[s,idx,w,0])))
     with ProcessPoolExecutor(max_workers=a.workers) as pool: diffs=list(pool.map(check,jobs))
     # Independent LP for the chosen configuration, no alternative bounds assumptions in old solver.
     lp_count=0;max_lp=0
@@ -31,17 +33,17 @@ def main():
         if v['drop_hong_kong']:keep[R.index('ap-east-1')]=False
         metric=Q['metrics'].tolist().index(v['metric']);dd=trans(D,v['mode'])[keep]
         for s,row in enumerate(v['suppliers']):
-            t=T[s,keep,metric];n=len(t)
+            t=T[s,keep,metric];n=len(t);wt=weights_for(t)
             for k,f in zip(KS,row['fits']):
                 d=dd[:,f['sites']].min(axis=1); mat=np.r_[np.c_[d,np.ones(n),-np.eye(n)],np.c_[-d,-np.ones(n),-np.eye(n)]];bmin=v['beta_min'];bounds=[tuple(v['bounds']),(0,0) if v['beta_zero'] else (bmin,None)]+[(0,None)]*n
-                lp=linprog(np.r_[0,0,np.ones(n)],A_ub=mat,b_ub=np.r_[t,-t],bounds=bounds,method='highs');assert lp.success and abs(lp.fun-f['loss'])<1e-5,(v['name'],lp.fun,f);max_lp=max(max_lp,abs(lp.fun-f['loss']));lp_count+=1
+                lp=linprog(np.r_[0,0,np.ones(n) if wt is None else wt],A_ub=mat,b_ub=np.r_[t,-t],bounds=bounds,method='highs');assert lp.success and abs(lp.fun-f['loss'])<1e-5,(v['name'],lp.fun,f);max_lp=max(max_lp,abs(lp.fun-f['loss']));lp_count+=1
     # Compare screening with full (no pruning) search for random synthetic/real cases and alternative bounds.
     screen=0
     for i in range(10):
         v=VARIANTS[i+1];name,m,mode,lo,hi,bmin,zero,drop=v; from uncertainty import trans
         t=T[i%3,:,m]+rng.normal(0,40,31);d=trans(D,mode);kw=dict(lo=lo,hi=hi,bmin=bmin,zero=zero)
         for k in KS:
-            f=fit(t,d,k,**kw);g=fit(t,d,k,screen=False,**kw);assert abs(f['loss']-g['loss'])<1e-5;screen+=1
+            wt=weights_for(T[i%3,:,m]);f=fit(t,d,k,w=wt,**kw);g=fit(t,d,k,screen=False,w=wt,**kw);assert abs(f['loss']-g['loss'])<1e-5;screen+=1
     meta=json.loads((p/'run_metadata.json').read_text());assert meta['input_sha256']==hashlib.sha256((P/'model_inputs.npz').read_bytes()).hexdigest()
     boot=json.loads((p/'bootstrap.json').read_text());syn=json.loads((p/'synthetic.json').read_text());mix=json.loads((p/'mixture.json').read_text());sp=json.loads((p/'spatial_bootstrap.json').read_text())['replicates']
     assert len(boot)==meta['bootstrap'] and len(syn)==12*meta['synthetic_per_cell'] and len(mix)==6*meta['synthetic_per_cell'];assert len({r['replicate'] for r in boot})==len(boot)

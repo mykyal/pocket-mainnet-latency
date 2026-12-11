@@ -4,10 +4,11 @@ from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from optimise_mainnet import fixed_alpha_milp
+from weighting import weights_for
 
 def solve(job):
     name,k,a,t,D,limit=job
-    return dict(supplier=name,k=k)|fixed_alpha_milp(t,D,k,a,limit)
+    return dict(supplier=name,k=k)|fixed_alpha_milp(t,D,k,a,limit,weights_for(t))
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--inputs',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--step',type=float,default=.5);p.add_argument('--seconds',type=float,default=12);p.add_argument('--workers',type=int,default=1);a=p.parse_args()

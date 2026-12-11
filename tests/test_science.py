@@ -112,6 +112,39 @@ class ModelTests(unittest.TestCase):
         shuffled=[2,0,1]
         self.assertEqual(exhaustive(y,D[:,shuffled],2)[1][0][0],(1,2))
 
+    def test_relative_weighting_solvers_agree(self):
+        from fast_fit import fit as fast
+        from optimise_mainnet import lp_check
+        from weighting import weighted_median
+        self.assertEqual(weighted_median([3., 1., 2.], [5., 1., 1.]), 3.)
+        self.assertEqual(weighted_median([1., 2., 3., 4.], [1., 1., 1., 1.]), 2.)
+        rng = np.random.default_rng(7)
+        D = rng.uniform(5, 300, (31, 31))
+        np.fill_diagonal(D, rng.uniform(.5, 2, 31))
+        truth = [3, 17]
+        clean = 3.2*D[:, truth].min(axis=1) + 20
+        fit, _ = exact(clean, D, 2, 1/clean)
+        self.assertEqual(fit["sites"], truth)
+        self.assertLess(fit["loss"], 1e-8)
+        noisy = clean + rng.normal(0, 8, 31)
+        w = 1/noisy
+        for k in (1, 2):
+            fit, _ = exact(noisy, D, k, w)
+            screened, full = fast(noisy, D, k, w=w), fast(noisy, D, k, w=w, screen=False)
+            best, winners = exhaustive(noisy, D, k, weights=w)
+            self.assertAlmostEqual(fit["loss"], screened["loss"], places=8)
+            self.assertAlmostEqual(fit["loss"], full["loss"], places=8)
+            self.assertAlmostEqual(fit["loss"], best, places=5)
+            self.assertIn(tuple(fit["sites"]), [tuple(s) for s, _ in winners])
+            lp_check(noisy, D[:, fit["sites"]].min(axis=1), fit["loss"], w)
+            swap = heuristic(noisy, D, fit["sites"], "B", w)
+            self.assertAlmostEqual(swap["loss"], fit["loss"], places=8)
+            milp = fixed_alpha_milp(noisy, D, k, fit["alpha"], 20, w)
+            if milp["status"] == 0:
+                self.assertAlmostEqual(milp["loss"], fit["loss"], places=4)
+        # The unweighted path must not change when no weights are supplied.
+        self.assertAlmostEqual(exact(noisy, D, 2)[0]["loss"], fast(noisy, D, 2)["loss"], places=8)
+
     def test_intercept_boundary_and_exact_k(self):
         self.assertEqual(affine_fit(np.array([0.,0.]),np.array([1.,3.])),(4.,1.,0.))
         D=np.array([[1,0],[2,100],[3,0]],float)

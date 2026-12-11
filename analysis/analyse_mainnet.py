@@ -18,6 +18,8 @@ def main():
     parser.add_argument('--milp-seconds',type=float,default=8)
     parser.add_argument('--grid-seconds',type=float,default=10)
     parser.add_argument('--replay-reference',action='store_true',help='Rebuild inputs, verify bundled previous results, and render; does not recompute every fit')
+    parser.add_argument('--weighting',choices=['absolute','relative'],default='absolute',
+                        help='absolute: sum of |error| in ms (original study). relative: each probe error divided by its observed latency')
     parser.add_argument('--audit', action='store_true',
                         help='Add independent LPs, fingerprint plots, and routing stress tests')
     a=parser.parse_args()
@@ -26,12 +28,13 @@ def main():
     need(not sys.flags.optimize,'Run Python without -O: research assertions are required')
     need(a.workers>=1 and a.bootstrap>=10 and a.synthetic>=1 and a.milp_seconds>0 and a.grid_seconds>0,'Invalid run parameters')
     if a.replay_reference:need(a.bootstrap==1000 and a.synthetic==60,'Reference results have fixed 1000/60 settings')
+    need(not (a.replay_reference and a.weighting!='absolute'),'Retained reference results use absolute weighting; run a full recompute for relative weighting')
     campaign=(a.dataset or a.campaign).resolve(strict=True); out=a.output.resolve();need(not out.exists(),'Output directory already exists; use a new path')
     import numpy,pandas,scipy
     need(shutil.which('g++') is not None,'C++17 g++ compiler required')
     out.mkdir(parents=True); stages=[]; status=out/'run_status.json'; start=time.time()
-    env=dict(os.environ,OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',MKL_NUM_THREADS='1',PYTHONHASHSEED='0'); env.pop('PYTHONOPTIMIZE',None)
-    def record(state,**kw):status.write_text(json.dumps(dict(status=state,mode='reference_replay' if a.replay_reference else 'full_recompute',stages=stages,input_sha256=sha(campaign),input_kind='public_derivative' if a.dataset else 'private_original',python=platform.python_version(),numpy=numpy.__version__,pandas=pandas.__version__,scipy=scipy.__version__,max_k=3,bootstrap=a.bootstrap,synthetic_per_cell=a.synthetic,workers=a.workers,milp_seconds=a.milp_seconds,grid_seconds=a.grid_seconds,elapsed_seconds=time.time()-start,**kw),indent=2)+'\n')
+    env=dict(os.environ,OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',MKL_NUM_THREADS='1',PYTHONHASHSEED='0',MAINNET_WEIGHTING=a.weighting); env.pop('PYTHONOPTIMIZE',None)
+    def record(state,**kw):status.write_text(json.dumps(dict(status=state,mode='reference_replay' if a.replay_reference else 'full_recompute',stages=stages,input_sha256=sha(campaign),input_kind='public_derivative' if a.dataset else 'private_original',python=platform.python_version(),numpy=numpy.__version__,pandas=pandas.__version__,scipy=scipy.__version__,max_k=3,bootstrap=a.bootstrap,synthetic_per_cell=a.synthetic,weighting=a.weighting,workers=a.workers,milp_seconds=a.milp_seconds,grid_seconds=a.grid_seconds,elapsed_seconds=time.time()-start,**kw),indent=2)+'\n')
     def run(stage,script,*args):
         print(f'=== {stage} ===',flush=True); t=time.monotonic()
         log=out/(stage+'.log'); cmd=[sys.executable,'-u',str(script),*map(str,args)]

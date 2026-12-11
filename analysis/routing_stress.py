@@ -9,6 +9,7 @@ import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parent / "methods"))
 from fast_fit import fit, predict
+from weighting import score, weights_for
 
 SEED=2026121003
 SCENARIOS = {
@@ -69,8 +70,8 @@ def main():
             for quantile in (.10,.50):
                 observed=np.quantile(y[train].transpose(1,0,2).reshape(len(labels),-1),quantile,axis=1)
                 test=np.quantile(y[held],quantile,axis=1)
-                fits=[fit(observed,D,k) for k in (1,2,3)]
-                errors=[float(np.mean(abs(test-predict(model,q["D_session_ms"][held])))) for model in fits]
+                fits=[fit(observed,D,k,w=weights_for(observed)) for k in (1,2,3)]
+                errors=[score(test,predict(model,q["D_session_ms"][held])) for model in fits]
                 k=int(np.argmin(errors))+1
                 selected=fits[k-1]["sites"]
                 rows.append(dict(scenario=name,trial=trial,held_window=held+1,profile_quantile=quantile,virginia_share=share,

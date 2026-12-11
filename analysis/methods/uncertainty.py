@@ -6,15 +6,16 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from scipy.optimize import linear_sum_assignment
 from fast_fit import fit,predict
+from weighting import RELATIVE,describe,score,weights_for
 P=Path(__file__).resolve().parent
 Q=np.load(P/'model_inputs.npz',allow_pickle=False)
 R=Q['regions'].tolist(); N=Q['suppliers'].tolist(); A=Q['primary_ms']; B=Q['rtt_ms']; T=Q['T_pooled_ms']; D=Q['D_pooled_ms']; DS=Q['D_session_ms']; TS=Q['T_session_ms']; KS=(1,2,3)
 EU=[i for i,r in enumerate(R) if r.startswith('eu-')]
-S0=[fit(t[:,0],D,1) for t in T]; RES=np.array([t[:,0]-predict(f,D) for t,f in zip(T,S0)])
+S0=[fit(t[:,0],D,1,w=weights_for(t[:,0])) for t in T]; RES=np.array([t[:,0]-predict(f,D) for t,f in zip(T,S0)])
 SEED=2026120702
 
-def fits(t,d,**kw):return [fit(t,d,k,**kw) for k in KS]
-def scores(fs,t,d):return [float(np.mean(abs(t-predict(f,d)))) for f in fs]
+def fits(t,d,**kw):w=weights_for(t);return [fit(t,d,k,w=w,**kw) for k in KS]
+def scores(fs,t,d):return [score(t,predict(f,d)) for f in fs]
 def choose(e):return int(np.argmin(e))+1
 
 def bootstrap(i):
@@ -99,5 +100,5 @@ def main():
         run(pool,variant,VARIANTS,'sensitivity.json')
         run(pool,synthetic,list(itertools.product(range(4),KS,range(args.synthetic))),'synthetic.json')
         run(pool,mixture,range(args.synthetic*6),'mixture.json')
-    (args.output/'run_metadata.json').write_text(json.dumps(dict(seed=SEED,bootstrap=args.bootstrap,synthetic_per_cell=args.synthetic,regions=R,suppliers=N,input_sha256=hashlib.sha256((P/'model_inputs.npz').read_bytes()).hexdigest(),patterns={str(k):len(v) for k,v in PATTERNS.items()},numpy=np.__version__),indent=2)+'\n')
+    (args.output/'run_metadata.json').write_text(json.dumps(dict(seed=SEED,bootstrap=args.bootstrap,synthetic_per_cell=args.synthetic,regions=R,suppliers=N,input_sha256=hashlib.sha256((P/'model_inputs.npz').read_bytes()).hexdigest(),patterns={str(k):len(v) for k,v in PATTERNS.items()},numpy=np.__version__,**(describe() if RELATIVE else {})),indent=2)+'\n')
 if __name__=='__main__':main()

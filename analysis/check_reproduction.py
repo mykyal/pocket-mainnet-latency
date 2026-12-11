@@ -172,6 +172,7 @@ def main():
     a=p.parse_args()
     state=load(a.results/"run_status.json")
     require(state["mode"]=="full_recompute" and state["status"]=="complete","Choose a completed fresh full run")
+    require(state.get("weighting","absolute")=="absolute","The retained reference uses absolute weighting; relative runs cannot be compared to it")
     reference=REFERENCE/"optimisation/validation.json"
     fit_path=a.results/"optimisation/validation.json"
     report=reference_comparison(a.results)

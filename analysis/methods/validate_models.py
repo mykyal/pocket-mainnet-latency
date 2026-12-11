@@ -4,10 +4,11 @@ from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from optimise_mainnet import exact
+from weighting import RELATIVE,describe,score,weights_for
 
 def task(job):
     name,kind,label,k,t,D,test,Dtest,indices=job
-    fit,_=exact(t,D,k)
+    fit,_=exact(t,D,k,weights_for(t))
     pred=fit['alpha']*Dtest[:,fit['sites']].min(axis=1)+fit['beta_ms']
     return dict(supplier=name,kind=kind,fold=label,k=k,train_fit=fit,test_indices=indices,observed=test.tolist(),predicted=pred.tolist(),absolute_errors=abs(test-pred).tolist())
 
@@ -34,7 +35,10 @@ def main():
     for name in names:
         for kind in ('probe','macro','session'):
             for k in (1,2,3):
-                rows=[r for r in results if (r['supplier'],r['kind'],r['k'])==(name,kind,k)];e=np.concatenate([r['absolute_errors'] for r in rows]);summary.append(dict(supplier=name,kind=kind,k=k,mae=float(e.mean()),n=len(e),folds=len(rows)))
-    out=dict(inputs_sha256=hashlib.sha256(args.inputs.read_bytes()).hexdigest(),elapsed_seconds=time.perf_counter()-st,regions=regions,macro_regions=macro,summary=summary,folds=results)
+                rows=[r for r in results if (r['supplier'],r['kind'],r['k'])==(name,kind,k)];e=np.concatenate([r['absolute_errors'] for r in rows])
+                # Relative mode scores every held-out probe by its error divided by its observed latency.
+                mae=score(np.concatenate([r['observed'] for r in rows]),np.concatenate([r['predicted'] for r in rows])) if RELATIVE else float(e.mean())
+                summary.append(dict(supplier=name,kind=kind,k=k,mae=mae,n=len(e),folds=len(rows)))
+    out=dict(inputs_sha256=hashlib.sha256(args.inputs.read_bytes()).hexdigest(),elapsed_seconds=time.perf_counter()-st,regions=regions,macro_regions=macro,summary=summary,folds=results,**(describe() if RELATIVE else {}))
     args.output.write_text(json.dumps(out,indent=2)+'\n');print('PASS:',len(results),'exact validation folds',flush=True)
 if __name__=='__main__':main()

@@ -5,12 +5,16 @@ import csv
 from itertools import combinations
 import json
 from pathlib import Path
+import sys
 
 import numpy as np
 from scipy.optimize import minimize
 from scipy.stats import spearmanr
 
 from independent_lad import LOSS_TOL_MS, affine_fit, exhaustive
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "methods"))
+from weighting import RELATIVE, weights_for
 
 SUPPLIERS = ("Easy2Stake", "Kalorius", "NodeFleet")
 
@@ -67,8 +71,12 @@ def sensitivity(T, D, labels, groups, macro):
     exclusions.update({f"drop_group_{g}": rs for g, rs in macro.items()})
     exclusions["drop_Europe"] = [x for x in labels if x.startswith("eu-")]
     exclusions["drop_Asia-Pacific"] = [x for x in labels if x.startswith("ap-")]
+    # "relative" weights are resolved per supplier as 1 / observed latency.
+    base = "relative" if RELATIVE else np.ones(n)
     variants = [
-        ("baseline", full, D, np.ones(n), {}),
+        ("baseline", full, D, base, {}),
+        ("absolute_error", full, D, np.ones(n), {}),
+        ("relative_error", full, D, "relative", {}),
         ("equal_macro_weight", full, D, macro_weights, {}),
         ("Huber50", full, D, np.ones(n), {"objective":"Huber50"}),
         ("alpha_0.5_6", full, D, np.ones(n), {"alpha":(0.5, 6)}),
@@ -79,11 +87,13 @@ def sensitivity(T, D, labels, groups, macro):
         ("symmetric", full, (D+D.T)/2, np.ones(n), {}),
         ("reverse", full, D.T, np.ones(n), {}),
     ]
-    variants.extend((key, ~np.isin(labels, drop), D, np.ones(n), {})
+    variants.extend((key, ~np.isin(labels, drop), D, base, {})
                     for key, drop in exclusions.items())
     rows, details, rank_rows = [], [], []
     for s, y in enumerate(T):
         for name, keep, matrix, weights, kwargs in variants:
+            if isinstance(weights, str):
+                weights = 1 / y
             result = one_site(y[keep], matrix[keep], labels, weights[keep], **kwargs)
             by = {r["site"]:r for r in result}
             ln, fr = (by[r] for r in ("eu-west-2", "eu-central-1"))
@@ -190,7 +200,7 @@ def independent_benchmark(T, D, labels, legacy):
         for k in (1,2,3):
             # Audit all K simultaneously for candidate ordering by enumerating permuted columns.
             old = next(row for row in legacy if (row["supplier"],row["k"])==(legacy_name,k))
-            loss, fits = exhaustive(t,D[:,permutation],k)
+            loss, fits = exhaustive(t,D[:,permutation],k,weights=weights_for(t))
             sites = sorted([tuple(sorted(labels[permutation[i]] for i in ix)) for ix,_ in fits])
             advertised = tuple(sorted(labels[i] for i in old["exact"]["sites"]))
             error = abs(loss-old["exact"]["loss"])
