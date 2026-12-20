@@ -77,31 +77,3 @@ def check(region):
         except Exception as e:
             r['quota']={'status':'unknown','reason':str(e)}
     return r
-
-
-def main():
-    os.umask(0o077)
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output', required=True, type=Path)
-    args=parser.parse_args()
-    output=args.output.resolve()
-    if output.exists(): raise SystemExit('Output already exists; use a new fresh preflight filename')
-    output.parent.mkdir(parents=True,exist_ok=True)
-    ident=aws('eu-north-1','sts','get-caller-identity')
-    if ident['Account']!=ACCOUNT: raise SystemExit('Wrong AWS account; stopping')
-    print('READ ONLY | account', ACCOUNT, '| regions',len(REGIONS),flush=True)
-    rows=[]
-    with cf.ThreadPoolExecutor(max_workers=6) as ex:
-        for f in cf.as_completed([ex.submit(check,r) for r in REGIONS]):
-            row=f.result(); rows.append(row)
-            print(row['region'], 'PASS' if row['ready'] else 'FAIL', 'quota:', (row['quota'] or {}).get('value','unknown'),flush=True)
-            if row['errors']: print('  ',row['errors'][0],flush=True)
-    rows.sort(key=lambda r:r['region']); n=sum(r['ready'] for r in rows)
-    result={'timestamp_utc':dt.datetime.now(dt.timezone.utc).isoformat(),'mode':'read-only','revision':'mainnet-v1-reused-amazon-owner-filter','account_id':ACCOUNT,'instance_type':INSTANCE,'planned_regions':REGIONS,'ready_regions':n,'all_regions_ready':n==len(REGIONS),'planned_instance_count':2*n,'regions':rows,'limitations':['Readiness is not launch permission or capacity. Unknown quota is not a pass on quota. No resource creation or IAM changes performed.']}
-    with output.open('x') as handle: handle.write(json.dumps(result,indent=2)+'\n')
-    print(f'{n}/{len(REGIONS)} region discovery checks passed. Report: {output}',flush=True)
-    print('No AWS resources created or modified.')
-    return 0 if n==len(REGIONS) else 1
-
-if __name__=='__main__':
-    raise SystemExit(main())

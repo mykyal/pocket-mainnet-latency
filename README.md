@@ -1,28 +1,42 @@
-# Pocket MainNet serving-site inference
+# Pocket MainNet latency
 
-Code, sanitised timings and results from a December 2026 study of three Pocket Ethereum relay domains across 31 AWS regions and six sessions.
+[Paper](release/PocketReport.pdf) · [Explorer](release/PocketExplorer.html) · [Data](data/README.md) · [Citation](CITATION.cff) · [Collect new measurements](collection/README.md)
 
-## Findings
+Two campaigns measured 8,913 Ethereum balance replies and 86,335 TCP connections across 31 AWS regions. Download the HTML and open it locally. **Model** walks through a prediction from Mexico Central.
 
-- Easy2Stake and Kalorius have closely matching latency profiles. The correlation remains 0.997 after removing the London RTT trend.
-- London fits the global timings best under the one-site model. Frankfurt had the fastest observed replies and wins the fit when the Asia-Pacific probes are removed.
-- One European-centred reference per domain gives the lowest average held-out error. Physical backend locations remain unverified.
+| Supplier | Fastest probe in all six warm sessions | Pooled median | One reference | Two references |
+|---|---|---:|---:|---:|
+| Easy2Stake | Frankfurt | 7.32 ms | 9.01% | 11.30% |
+| Kalorius | Frankfurt | 8.13 ms | 9.01% | 11.29% |
+| NodeFleet | Frankfurt | 13.78 ms | 8.23% | 10.00% |
+| QSpider | N. Virginia | 33.26 ms | 8.94% | 8.27% |
 
-## Explore
+Errors are held-session MAPE with inverse-mean fitting and that session’s TCP paths. Reference labels describe latency patterns. Physical backend locations remain unknown.
 
-Start with the [results and figures](results/README.md). Open the [standalone explorer](visualisation/Pocket_MainNet_Geolocation.html) in your browser after downloading the repository.
+## Reproduce offline
 
-## Reproduce locally
-
-Use Linux, Python 3.12 and C++17 g++. From the repository root:
+From the repository root, using Python 3.12 on Linux. Only installation needs network access.
 
 ```bash
-python3.12 -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r analysis/requirements.txt
-python analysis/analyse_mainnet.py --output replay-results --replay-reference
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests
+python reproduce.py
+python tests/verify.py build/results.json
 ```
 
-Reference replay checks and renders the retained results. For fresh fits, choose a new output directory and omit `--replay-reference`. Add `--audit` for the independent optimiser check and diagnostic figures. Analysis runs offline after dependency installation.
+This checks 1,656 archived fits and 11,124 predictions and writes the HTML, CSV tables and JSON to a new directory. Use `--numbers-only` to skip HTML or `--out NAME` to repeat. No collection code runs.
 
-[Methods](analysis/README.md) · [Data dictionary](data/README.md) · [Code walkthrough](docs/WALKTHROUGH.md) · [Verification](docs/VALIDATION.md) · [Collection setup](collection/OPERATOR_GUIDE.md) · [Citation and licence status](LICENSE-PENDING.md)
+For the LaTeX paper and 1,080 synthetic trials, install pdfLaTeX, TeX Gyre Heros and Liberation Sans. On Ubuntu 24.04 use `sudo apt install texlive-latex-extra texlive-fonts-recommended tex-gyre lmodern fonts-liberation`. The Node.js check is optional.
+
+```bash
+python -m pip install -r report/requirements.txt
+python reproduce.py --report --out full
+node tests/views.cjs full/PocketExplorer.html
+sha256sum -c release/SHA256SUMS
+```
+
+The checksums cover the shipped files. PDF bytes can vary by TeX distribution. For another reviewed six-session export, run `python reproduce.py --warm /path/to/Warm_Results.zip --out replication`. Only the fixed archives generate the paper and explorer.
+
+See [provenance and licence status](NOTICE.md) before publishing.

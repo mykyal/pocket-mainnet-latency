@@ -70,36 +70,6 @@ def ipv4_quote(region,query=pricing.aws):
     return matches[0]
 
 
-def quote(regions,journal=None):
-    def price_row(r):
-        return {'region':r,'compute':pricing.quote(r,'compute'),'storage':pricing.quote(r,'storage'),'ipv4':ipv4_quote(r)}
-    def row(r):
-        def one(_):
-            try:return price_row(r)
-            except RuntimeError as exc:
-                if str(exc) in ('Throttling','ExpiredToken'):raise Fault('price',str(exc),retryable=True) from None
-                raise
-        if journal is None:return one(0)
-        return bounded('price',{'region':r},time.monotonic()+360,2,one,journal)
-    with cf.ThreadPoolExecutor(max_workers=4) as pool: rows=list(pool.map(row,regions))
-    return estimate(rows)
-
-
-def estimate(rows):
-    regions=sorted(x['region'] for x in rows)
-    if regions not in SCOPES.values():raise Fault('price','unexpected_geometry')
-    # Even the targeted rehearsal has the real, independent four-hour shutdown timer.
-    hours=D(5)
-    compute=sum(2*hours*D(x['compute']['usd']) for x in rows)
-    storage=sum(16*hours*D(x['storage']['usd'])/720 for x in rows)
-    ipv4=sum(2*hours*D(x['ipv4']['usd']) for x in rows)
-    extra=D(5) if regions==g.REGIONS else D('0.50')
-    amounts=dict(compute=compute,gp3=storage,ipv4=ipv4,subtotal=compute+storage+ipv4,
-                 incidentals=extra,replacements=D(0),total=compute+storage+ipv4+extra)
-    return {'hours_per_node':str(hours),'by_region':rows,'replacement_nodes':0,
-            **{k:str(v.quantize(D('.01'),rounding=ROUND_CEILING)) for k,v in amounts.items()}}
-
-
 def matches_saved_review(config_path, plan_path, receipt_path, config, region):
     if not all(path.is_file() for path in (config_path, plan_path, receipt_path)):
         return False
@@ -360,4 +330,3 @@ class RegionalLifecycle(life.Lifecycle):
             write_json(out/'cleanup.json',result)
             if round_no==0:sleep(10)
         return result
-

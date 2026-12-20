@@ -32,26 +32,16 @@
     "us-west-1",
     "us-west-2"
   ],
-  "selected_domains": [
+  "suppliers": [
+    "Easy2Stake",
+    "Kalorius",
+    "NodeFleet",
+    "QSpider"
+  ],
+  "hosts": [
     "rm-eu-a.easy2stake.com",
     "rm03.kalorius.tech",
-    "igniter-nodefleet.relayminer.shannon-mainnet.eu.nodefleet.net"
-  ],
-  "proposed_lifecycle": {
-    "deployment_count": 1,
-    "instance_expiry_minutes": 240,
-    "collection_deadline_minutes": 210,
-    "rpc_lead_seconds": 60,
-    "rtt_lead_seconds": 45,
-    "rtt_budget_after_rpc_seconds": 300,
-    "max_age_span_hours": 6,
-    "execution_unvalidated": true
-  },
-  "source_plan_sha256": "a21ccd51686a8e84ed35e5f8086b6d5764d3901c8c52d4a29eb4fec8d28cc500",
-  "original_release_manifest_sha256": "fb55f6e1a01051ae06c27a2ccdef51da7182d185d1c3398647327e445eceb5ad",
-  "network": "main",
-  "service": "eth",
-  "windows": 6,
-  "max_k": 3,
-  "logical_attempts": 8937
+    "igniter-nodefleet.relayminer.shannon-mainnet.eu.nodefleet.net",
+    "relayminer.portal.qspider.com"
+  ]
 }

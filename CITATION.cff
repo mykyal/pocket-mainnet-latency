@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Please cite the paper when using these measurements or this analysis."
+title: "The geography of Pocket MainNet latency"
+authors:
+  - family-names: "mykyal"
+    website: "https://github.com/mykyal"
+repository-code: "https://github.com/mykyal/pocket-mainnet-latency"
+preferred-citation:
+  type: report
+  title: "The geography of Pocket MainNet latency"
+  authors:
+    - family-names: "mykyal"
+  year: 2026
+  month: 12
+  edition: "Independent research edition"
+  url: "https://github.com/mykyal/pocket-mainnet-latency"

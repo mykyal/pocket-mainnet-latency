@@ -1,0 +1,68 @@
+// Exercise the production line protocol and bound validator with a local signed response.
+package main
+
+import (
+    "context"
+    "encoding/json"
+    "fmt"
+    "io"
+    "net/http"
+    "net/http/httptest"
+    "strings"
+    "testing"
+    "time"
+
+    "github.com/cosmos/cosmos-sdk/crypto/keys/secp256k1"
+    sdk "github.com/cosmos/cosmos-sdk/types"
+    "github.com/pokt-network/pocket-ap/domain"
+    "github.com/pokt-network/pocket-ap/pocket"
+    "github.com/pokt-network/pocket-ap/relay"
+    "github.com/pokt-network/pocket-ap/selector"
+    servicetypes "github.com/pokt-network/poktroll/x/service/types"
+    sessiontypes "github.com/pokt-network/poktroll/x/session/types"
+    sdktypes "github.com/pokt-network/shannon-sdk/types"
+    "google.golang.org/protobuf/proto"
+)
+
+// The request is an inert local JSON body. The response is a signed Pocket envelope.
+type fixtureRequest struct{}
+
+func (fixtureRequest) SignRelay(_ context.Context, _ *domain.Session, _ domain.Endpoint, _ domain.RPCType, in domain.RelayInput) ([]byte, error) {
+    return in.Body, nil
+}
+
+func TestV2OfflineLines(t *testing.T) {
+    key := secp256k1.GenPrivKey()
+    operator := sdk.AccAddress(key.PubKey().Address()).String()
+    app := sdk.AccAddress(secp256k1.GenPrivKey().PubKey().Address()).String()
+    h := sessiontypes.SessionHeader{ApplicationAddress: app, ServiceId: "eth", SessionId: strings.Repeat("a",64), SessionStartBlockHeight: 101, SessionEndBlockHeight: 120}
+    ep := domain.Endpoint{Supplier:domain.EndpointAddr(operator), URLs:map[domain.RPCType]string{domain.RPCTypeJSONRPC:"https://127.0.0.1"}}
+    s := &domain.Session{ID:h.SessionId, ServiceID:"eth", AppAddr:app, EndBlockHeight:120, Endpoints:[]domain.Endpoint{ep}, Raw:&sessiontypes.Session{Header:&h}}
+    server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        var request struct {ID int64}
+        body, err := io.ReadAll(r.Body)
+        if err != nil || json.Unmarshal(body,&request)!=nil { t.Error("request"); return }
+        inner, err := json.Marshal(map[string]any{"jsonrpc":"2.0","id":request.ID,"result":"0x1"})
+        if err != nil {t.Error(err); return}
+        payload, err := proto.Marshal(&sdktypes.POKTHTTPResponse{StatusCode:200,BodyBz:inner})
+        if err != nil {t.Error(err); return}
+        response := &servicetypes.RelayResponse{Meta:servicetypes.RelayResponseMetadata{SessionHeader:&h},Payload:payload}
+        if err=response.UpdatePayloadHash(); err!=nil {t.Error(err); return}
+        hash, err := response.GetSignableBytesHash()
+        if err!=nil {t.Error(err); return}
+        response.Meta.SupplierOperatorSignature, err=key.Sign(hash[:])
+        if err!=nil {t.Error(err); return}
+        wire, err := response.Marshal()
+        if err!=nil {t.Error(err); return}
+        w.Header().Set("Content-Type","application/octet-stream")
+        _, _=w.Write(wire)
+    }))
+    defer server.Close()
+    sender,validator := pocket.LocalFixture(operator,server.Listener.Addr().String(),key.PubKey(),server.Client().Transport.(*http.Transport).TLSClientConfig)
+    base := &relay.Relayer{Sessions:fixedSession{s},Selector:recSelector{inner:selector.Random{},rec:&recorder{}},Signer:fixtureRequest{},Validator:validator,StreamSender:sender,MaxAttempts:1}
+    ctx,cancel := context.WithTimeout(context.Background(),35*time.Second)
+    defer cancel()
+    if err:=researchLines(ctx,base,sender,"eth",domain.RPCTypeJSONRPC);err!=nil {
+        t.Fatal(fmt.Errorf("line fixture: %w",err))
+    }
+}

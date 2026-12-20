@@ -1,0 +1,45 @@
+name: Reproduce the study
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends texlive-latex-extra texlive-fonts-recommended tex-gyre lmodern fonts-liberation
+      - run: python -m pip install -r requirements.txt -r report/requirements.txt
+      - run: python -m unittest discover -s tests
+      - run: python reproduce.py --report
+      - run: python tests/verify.py build/results.json
+      - run: node tests/views.cjs build/PocketExplorer.html
+      - run: sha256sum -c release/SHA256SUMS && cmp build/PocketExplorer.html release/PocketExplorer.html
+  rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -IB collection/prepare.py --simulate
+  local-client:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: collection/client/go.mod
+          cache: false
+      - run: |
+          (cd collection/client && export GOENV=off GOTOOLCHAIN=local GOWORK=off && go mod download && go mod verify)
+          python3 -IB collection/prepare.py --build "$RUNNER_TEMP/pocket-operator"

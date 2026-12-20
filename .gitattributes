@@ -1,4 +1,6 @@
 * text=auto eol=lf
-# The replay manifest and release checksums cover the exact file bytes.
-analysis/reference/** -text
-results/*.csv -text
+*.zip binary
+*.gz binary
+*.pdf binary
+*.ttf binary
+
