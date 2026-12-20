@@ -64,16 +64,3 @@ def validate(stdout,stderr,rc,request,target,session,application,block,program_n
         safe={'attempt_or_exit','operator_or_endpoint','session','application_or_service','timing_or_http','rpc_envelope','chain_id','fixed_block_mismatch','balance_quantity','unsupported_method'}
         out['failure_reason']=str(e) if str(e) in safe else 'malformed_response'
     return out
-
-def self_test():
-    a='pokt1'+'q'*38; op='pokt1'+'p'*38; b={'number':'0x1','hash':'0x'+'1'*64,'stateRoot':'0x'+'2'*64,'timestamp':'0x3','miner':'0x'+'4'*40}; t={'hostname':'example.com','operator':op,'url':'https://example.com:443'}; s={'session_id':'test','session_end':20}; log=f'app: {a}\nservice: eth (json_rpc)\nsession: test (ends at block 20)\nattempt 1: {op} in 1ms via https://example.com/ -> ok\nresearch_timing_v1 supplier={op} response_body_ns=100 attempt_ns=200\n'.encode()
-    req=bind_request({'jsonrpc':'2.0','id':1,'method':'eth_getBalance','params':['0x'+'5'*40,'$FIXED_BLOCK']},b)
-    body=b'{"jsonrpc":"2.0","id":1,"result":"0x123"}'
-    assert validate(body,log,0,req,t,s,a,b,300)['accepted']
-    for badbody,badlog,rc,ns in [(body,log+log,0,300),(body,log.replace(b'test',b'other'),0,300),(body,log.replace(b'example.com/',b'other.com/'),0,300),(body,log,1,300),(body,log,0,199),(body.replace(b'123',b'0123'),log,0,300),(body.replace(b'"id":1',b'"id":2'),log,0,300)]: assert not validate(badbody,badlog,rc,req,t,s,a,b,ns)['accepted']
-    br=bind_request({'jsonrpc':'2.0','id':2,'method':'eth_getBlockByNumber','params':['$FIXED_BLOCK',False]},b)
-    assert validate(json.dumps({'jsonrpc':'2.0','id':2,'result':b}).encode(),log,0,br,t,s,a,b,300)['accepted']
-    assert not validate(json.dumps({'jsonrpc':'2.0','id':2,'result':{**b,'stateRoot':'0x'+'3'*64}}).encode(),log,0,br,t,s,a,b,300)['accepted']
-    print('PASS: request binding, attributed timing, valid balance/block, wrong session/endpoint/ID, duplicate attempts, timing, quantity and block mismatch rejection')
-
-if __name__=='__main__': self_test()

@@ -179,4 +179,3 @@ def check_destroy_ownership(plan, campaign):
             typ = 'aws_internet_gateway' if t=='aws_route' else 'aws_subnet'
             if b.get('route_table_id') not in types.get('aws_route_table',()) or b.get(k) not in types.get(typ,()):
                 raise Fault('destroy_plan','unowned_route_relationship')
-

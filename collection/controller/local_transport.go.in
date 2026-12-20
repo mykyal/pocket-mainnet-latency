@@ -1,0 +1,40 @@
+// Go overlay for the local test executable only. Never part of the EC2 client.
+package pocket
+
+import (
+    "context"
+    "crypto/tls"
+    "fmt"
+    "net"
+    "net/http"
+    "time"
+
+    cryptotypes "github.com/cosmos/cosmos-sdk/crypto/types"
+)
+
+type localKey struct {
+    address string
+    key cryptotypes.PubKey
+}
+
+func (k localKey) GetPubKeyFromAddress(_ context.Context, address string) (cryptotypes.PubKey, error) {
+    if address != k.address {
+        return nil, fmt.Errorf("unexpected key lookup")
+    }
+    return k.key, nil
+}
+
+func LocalFixture(address, target string, key cryptotypes.PubKey, conf *tls.Config) (*HTTPSender, *Validator) {
+    sender := NewHTTPSender(8*time.Second)
+    tr := sender.streamClient.Transport.(*http.Transport)
+    tr.TLSClientConfig = conf.Clone()
+    tr.Proxy = nil
+    tr.DialContext = func(ctx context.Context, network, addr string) (net.Conn, error) {
+        host, _, err := net.SplitHostPort(target)
+        if err != nil || host != "127.0.0.1" || addr != "127.0.0.1:443" {
+            return nil, fmt.Errorf("only the test listener is permitted")
+        }
+        return (&net.Dialer{Timeout: 2*time.Second}).DialContext(ctx, "tcp4", target)
+    }
+    return sender, &Validator{pubKeys: localKey{address, key}}
+}

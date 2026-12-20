@@ -1,0 +1,633 @@
+\documentclass[11pt,a4paper]{article}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo,amsmath,microtype,graphicx,xcolor,booktabs,caption,fancyhdr}
+\usepackage[left=24mm,right=24mm,top=25mm,bottom=25mm,headheight=15pt,headsep=8mm]{geometry}
+\usepackage[scale=.945]{tgheros}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{hyperref}
+\renewcommand{\ttdefault}{lmtt}
+\definecolor{ink}{HTML}{152737}
+\definecolor{accent}{HTML}{14557A}
+\definecolor{muted}{HTML}{455C6B}
+\hypersetup{pdfauthor={mykyal},colorlinks,allcolors=accent,pdftitle={The geography of Pocket MainNet latency},
+  pdfsubject={An independent study of Ethereum response times across 31 AWS regions},bookmarksnumbered}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\color{muted}The geography of Pocket MainNet latency}
+\fancyhead[R]{\footnotesize\color{muted}Independent study\quad / \quad December 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{.28pt}
+\captionsetup{hypcap=false,font=small,labelfont={bf,color=accent},labelsep=period,justification=raggedright,
+  singlelinecheck=false,skip=6pt}
+\newcommand{\tab}[2]{\par\medskip\noindent\begin{minipage}{\linewidth}
+  \captionof{table}{#2}\label{tab:#1}\small\renewcommand{\arraystretch}{1.16}\input{#1.tex}
+  \end{minipage}\par\medskip}
+\newcommand{\fig}[3][1]{\par\medskip\noindent\begin{minipage}{\linewidth}
+  \centering\includegraphics[width=#1\linewidth]{#2.pdf}
+  \captionof{figure}{#3}\label{fig:#2}\end{minipage}\par\medskip}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\ms}{\,\mathrm{ms}}
+\renewcommand{\baselinestretch}{1.015}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{2.2pt}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\begin{document}
+\color{ink}\thispagestyle{plain}
+\noindent{\small\color{muted}\textbf{Independent network measurement study}\hfill December 2026}\par
+\vspace{13pt}
+\noindent{\fontsize{23}{28}\selectfont\bfseries The geography of Pocket MainNet latency}\par
+\vspace{4pt}
+\noindent{\large\color{muted}Ethereum balance requests from 31 AWS regions in two campaigns}\par
+\vspace{8pt}
+\noindent\small\textbf{mykyal}\quad
+\href{https://github.com/mykyal/pocket-mainnet-latency}{github.com/mykyal/pocket-mainnet-latency}\par\normalsize
+\vspace{13pt}
+\noindent\textbf{Abstract.}
+Can response times locate a supplier's infrastructure? We compare 8,913 valid balance replies
+with 86,335 TCP connection times. Across all six sessions with reused connections, Frankfurt
+was the fastest probe for Easy2Stake, Kalorius and NodeFleet. Northern Virginia was fastest for
+QSpider. A model that matches response times to network paths selects different reference
+regions when we change its loss function. For QSpider, a second reference reduces average
+percentage error by 0.675 percentage points, but most of the gain comes from three origins.
+Even tests on known destinations produce repeatable location errors. The evidence supports
+regional latency patterns. It cannot establish where a request was processed or how many
+machines served it.
+
+\section{What a faster reply tells us}
+A user in Hong Kong could ask which supplier returned an account balance most quickly.
+A network operator might ask whether that supplier ran a node nearby. Only the first
+question has a directly observed answer. A timer covers the path to the service, any
+forwarding, processing and the return path. Several combinations can take the same time.
+
+We start with the observations, test whether independently measured paths predict them,
+then check where that interpretation fails. Throughout, an \emph{origin} is the AWS region
+sending a request. A \emph{reference} is a separate host used for TCP timing. A
+\emph{supplier} is the Pocket service being queried. The supplier's internal route is unknown.
+
+\fig[.93]{map}{Each point marks a probe, coloured by the supplier with the lowest pooled warm
+median. Legend counts give each origin one vote. NodeFleet had no outright minimum.
+Approximate region centres can overlap. Table~\ref{tab:origins} gives all values.}
+
+\clearpage
+\section{Measurement protocol}\label{sec:methods}
+\subsection{Why repeat the experiment?}
+The original study launched a separate client for each call \cite{original}. Establishing a
+connection can add round trips whose cost increases with distance. Did long paths look
+slow because the client had to reconnect? Without a per-call reuse trace the first run
+could not separate that possibility from a persistent difference in service paths.
+
+The follow-up kept connections open, verified reuse and added QSpider \cite{warm}.
+We ask whether regional rankings persist when setup is absent from the timed interval.
+The comparison is observational because the campaigns ran at different times.
+
+\fig{process}{Warm experiment. Qualify once, repeat the measurements and path timings
+over six sessions, then rotate the held session during offline analysis.}
+
+\subsection{Fix the query and validate reuse}
+Both campaigns queried \code{eth\_getBalance} at a fixed historical Ethereum block to hold
+chain state constant. A new address for each primary limits repetition, though a cache
+could still answer. The signed client starts timing just before transport and stops at
+receipt of the full body. Dispatch waits, signing and validation fall outside this interval.
+
+Each supplier reported a finalised head, a block about 24 hours old and a known positive
+balance. All four had to agree on the block and balance. These 12 qualification calls
+preceded the distributed schedule. Operator selection did not use latency.
+
+\tab{sequence}{One warm session for one supplier at a probe. Only positions 4--6 and
+8--10 contribute primary timings.}
+
+Each probe rotated the starting supplier by session and origin. Dispatches were at least
+5 s apart locally and 20 s apart per supplier. Slow replies could shift later calls.
+An accepted primary required a valid answer, passing initial controls, one acquisition of
+a reused connection and one write, without new DNS or TLS events \cite{trace}.
+
+\subsection{Measure a network comparison}
+After the sequence, each probe timed TCP connections to port 443 on a separate host
+in every region. Destination order varied. We take the median of five attempts per path
+(ten originally) and keep both directions. The path or network conditions may differ
+from those of the preceding requests (Figure~\ref{fig:matrix}).
+
+\clearpage
+\section{Coverage and observed latency}\label{sec:coverage}
+\subsection{Keep the denominators visible}
+A cell is one supplier, probe and session. Each campaign spanned six sessions. In the warm run, the controller sought distinct early sessions with an eligible operator. The original planned eight primary calls per cell for
+three suppliers. The warm run planned six for four. Each therefore scheduled 4,464 primaries.
+An equal number of controls doubled the warm distributed schedule to 8,928 opportunities.
+Its ledger records 8,903 replies, 23 skips and two uncertain outcomes. Of the 15 missing
+primaries, 13 were skipped and two were uncertain. We assign no latency to either outcome.
+
+\tab{coverage}{From the schedule to the analysis. TCP counts include accepted connections.
+A complete set of end controls is an additional sensitivity condition.}
+
+Descriptive summaries retain all 4,449 valid warm primaries. For modelling, a cell needs at
+least three valid primaries and at least three accepted TCP times to \emph{each} reference.
+Otherwise some candidate sets would have an easier sample than others. The rule retains
+4,437 warm primaries and 185 cell medians per supplier.
+
+In Osaka, session 4 stopped after three primaries per supplier. The 155 missing TCP attempts
+exclude all four cells from modelling. Their 12 valid replies remain in the descriptions.
+In Malaysia, QSpider returned three primaries in session 5 but lacked final controls.
+This cell passes the main rule. Requiring all controls leaves 739 cells and changes QSpider's
+one-reference error from 8.94\% to 8.98\%.
+
+\subsection{Separate the two meanings of fastest}
+First pool valid replies across sessions for each supplier and origin. The smallest of
+31 medians locates a supplier's fastest observed probe. Alternatively, at one probe,
+compare four suppliers and count which wins. Table~\ref{tab:minima} distinguishes these
+questions. A margin of a fraction of a millisecond still counts as a win.
+
+\tab{minima}{Warm balance replies. Sessions count how often the same probe wins within a
+supplier. Wins count origins where the supplier has the smallest pooled median.}
+
+The fastest probe for each supplier recurs in all six sessions. QSpider has the lowest median
+at all eight measured origins in the Americas and also in Hong Kong and Sydney. These counts
+give no extra weight to high-traffic regions and say little about other methods or availability.
+
+\clearpage
+\section{How much of the pattern repeats?}
+Compare each supplier at the same origin. Let $m_i^{(o)}$ and $m_i^{(w)}$ denote the
+original and warm pooled medians. The percentage reduction at probe $i$ is
+\begin{equation}
+ r_i = 100\left(1-\frac{m_i^{(w)}}{m_i^{(o)}}\right).
+\end{equation}
+All 93 paired medians fell. The median reduction was 67.0\%. The ordering of origins
+changed much less. QSpider has no original sample.
+
+\fig[.93]{campaigns}{Each line connects an original median (open) to the warm median (filled)
+at the same origin. Within each supplier, probes run from fastest to slowest in the original
+campaign. Every filled point lies below its open counterpart.}
+
+\tab{paired}{Both time columns give Frankfurt, the fastest pooled origin in both runs.
+Reduction is the median of 31 paired changes. Spearman's $\rho$ compares regional ranks.}
+
+Dates, workloads, operators and routes could differ. A causal test would randomly
+interleave fresh and reused connections within the same sessions.
+
+Pairwise rank correlations for the first three suppliers span 0.983--0.997. Against
+QSpider they fall to 0.450--0.473. Frankfurt and Northern Virginia, for instance, reverse
+order. Shared network geography can yield similar profiles for independent services.
+
+\fig[.76]{profiles}{Each point compares two warm medians at the same origin. The dashed
+diagonal marks equality. QSpider differs in both directions across the 31 probes.}
+
+\clearpage
+\section{Matching a response pattern to TCP paths}\label{sec:model}
+\subsection{Construct the predictors}
+Fit each supplier separately. Within a training sample, pool the eligible primary replies
+at origin $i$. Write $y_i$ for their median and $\bar y_i$ for their mean. A few long waits
+can dominate the mean, so the median is the target. For the same eligible sessions,
+let $D_{ij}$ be the median of the TCP attempts from $i$ to reference $j$. Partial cells
+contribute fewer observations. No missing timing is filled in.
+
+A candidate set $S$ contains exactly $K$ of the 31 reference columns. For each origin
+use the shortest measured path to a member of $S$, then fit one scale and delay shared
+by every origin,
+\begin{equation}\label{eq:predict}
+ x_i(S)=\min_{j\in S}D_{ij},\qquad
+ \widehat y_i=\alpha x_i(S)+\beta,\qquad 1\leq\alpha\leq4,\quad \beta\geq0 .
+\end{equation}
+The minimum represents a service that can use the quickest path. A slower preferred
+route, an origin-specific delay or a different network can violate that assumption.
+The bounds limit flexibility. Neither fitted parameter isolates a physical process.
+
+\subsection{Decide which errors matter}
+For each $K$ choose the set, scale and delay with the smallest weighted sum of absolute
+errors over training origins $I$,
+\begin{equation}\label{eq:loss}
+ L(S,\alpha,\beta)=\sum_{i\in I}w_i\,\bigl|y_i-\alpha x_i(S)-\beta\bigr| .
+\end{equation}
+A 10 ms miss costs the same at 20 and 200 ms with equal weights. Under inverse-median
+weighting it costs ten times more at the faster origin. The original analysis used
+equal weights. We retain the warm study's inverse-mean choice as primary and compare
+both alternatives. The eight European \code{eu-} probes supply 77.8\%, 76.2\% and 54.4\%
+of the warm inverse-mean weight for the first three suppliers respectively.
+
+\tab{weights}{One-reference fits. The reference column applies to the first three suppliers.
+QSpider selects Northern Virginia for both inverse weights and Ohio for equal weights.
+Numbers give held-session MAPE in percent, defined in Section~\ref{sec:validation}.}
+
+The equal-weight model prefers London over Frankfurt even though the three suppliers have their lowest pooled medians in Frankfurt. Matching absolute and proportional errors rewards different paths.
+
+There are 31 singletons, 465 pairs and 4,495 triples. We search each size separately
+(Appendix~\ref{sec:solver}). Adding a column can force a shorter path at a slow origin.
+An exact pair therefore need not reproduce the best singleton, even on training data.
+The fitted labels describe resemblance to a regional pattern.
+
+\clearpage
+\section{Validation and a worked prediction}\label{sec:validation}
+\subsection{Hide whole sessions}
+Replies in one session share connections and routes. Splitting individual calls would
+allow training and test samples to share those conditions. Instead hold session $t$ out,
+recompute all summaries on the other five sessions, and fit Equation~\eqref{eq:loss}
+again. Require at least three training sessions for an origin. Predict its held median
+$y_{it}$ with the held TCP row and the fitted parameters. This tests prediction
+\emph{conditional on measured paths}. Those paths were measured after the replies.
+
+Let $I_t$ contain the $n_t$ eligible held origins. Each origin has one vote, regardless
+of training weight. For $e_{it}=|\widehat y_{it}-y_{it}|$, the two scores are
+\begin{equation}\label{eq:score}
+ \mathrm{MAE}_t=\frac{1}{n_t}\sum_{i\in I_t}e_{it},\qquad
+ \mathrm{MAPE}_t=\frac{100}{n_t}\sum_{i\in I_t}\frac{e_{it}}{y_{it}} .
+\end{equation}
+MAE measures milliseconds. MAPE measures percentage error relative to each observed
+median. Average each score over the six sessions, giving each session equal weight.
+Warm session 4 contributes 30 origins and the other sessions 31 each.
+
+\subsection{Trace one estimate from Mexico Central}
+Hold out QSpider's first warm session. The 30 Mexican training replies have a median
+of 62.352 ms and a mean of 62.637 ms. The latter gives weight $1/62.637$. Fit across
+\emph{all} training origins. The best singleton is Northern Virginia. The best pair
+adds Mexico Central. Five held TCP readings to Virginia in milliseconds are
+\[
+  56.085082,\quad55.956496,\quad55.515832,\quad55.574803,\quad56.106509 .
+\]
+Their median is 55.956496. The local column is faster at 0.474346. Both fitted slopes
+are one, so the predicted times equal these medians plus the respective delays.
+
+\tab{worked}{Predictions at Mexico Central from fits that exclude session 1. APE is the
+absolute percentage error of this single origin.}
+
+Now reveal the six balance replies. In increasing order, rounded to three decimals, they
+are 58.865, 58.954, 59.081, 60.011, 60.378 and 69.971 ms. The unrounded middle pair gives
+\begin{equation}
+ y_{\mathrm{MX},1}=\frac{59.081327+60.011090}{2}=59.5462085\ms .
+\end{equation}
+For the singleton, the local error is
+\[
+ 100\,\frac{|86.807148-59.5462085|}{59.5462085}=45.78\%\quad\text{(rounded)}.
+\]
+The pair predicts a time too short by 27.76 ms. Its percentage error is slightly larger
+than the singleton's. Yet across all 31 origins the same pair lowers session 1 MAPE
+from 9.45\% to 8.66\%. The location added to a model need not be where it helps.
+
+\clearpage
+\section{Do extra references help?}
+\subsection{Transfer across time and geography}
+A model could succeed by recognising regions already present in training. To test
+transfer, withhold a session and the entire supplier history of one of 13 groups of
+origins \cite{roberts}. Keep all 31 reference columns available, including those inside
+the withheld group. The question is whether the response pattern can be predicted
+without that group's supplier observations.
+
+Repeat across all groups, reassemble their held predictions and score the full session
+once. This requires 78 refits per supplier, weight and $K$. A group of four therefore has
+four times the influence of a singleton when both are fully observed. The groups follow
+the ordering of Figure~\ref{fig:matrix}. They are a stress test for this network.
+
+\fig[.93]{counts}{Warm percentage error by reference count. Lower is better. The grouped
+test needs a wider scale. Small horizontal offsets separate the suppliers at each count.}
+
+\tab{errors}{Warm predictions with inverse-mean weights. Columns 1--3 count references.
+Bold marks the minimum within each metric and row. MAPE is in percent and MAE in ms.}
+
+For the first three suppliers the singleton has the lowest error on both metrics in
+both designs. For QSpider, two references reduce session MAPE in all six folds, but
+win only four grouped folds. Three never give the lowest mean error here.
+
+Folds share most of their training observations. Treating the six changes as independent
+replicates would overstate precision \cite{bengio}. We report their direction and size,
+without attaching a significance test or a confidence interval to this selected comparison.
+
+\clearpage
+\section{Simpler baselines and geographic sensitivity}
+\subsection{Predict from earlier observations}
+Train on sessions 1--3 to forecast 4. Expand by one session for each later forecast.
+Both reference models use earlier TCP data. The simpler forecast uses only the local median.
+
+\tab{forecast}{Forward MAPE (first three, \%) and MAE (last three, ms) by baseline and reference count.}
+
+History wins both metrics for all four suppliers but requires local observations. Another shortcut,
+choosing the fastest training probe before fitting scale and delay, matches the searched
+singleton in all 24 ordinary session splits.
+
+\tab{transfer}{One-reference MAPE (\%). Also hide one origin's history or its whole group.
+The final columns change the grouped weight or fix the fastest remaining reference.}
+
+The shortcut loses for three suppliers when nearby origins disappear. It wins narrowly for NodeFleet. Changing the fitted model to inverse-median weighting lowers NodeFleet's grouped error from 14.66\% to 10.98\%.
+
+\subsection{Spain as a test of what we exclude}
+Remove Spain's supplier history, retain its TCP column and fit on the remaining origins.
+
+\tab{spain}{Held-session MAPE (\%) scoring the remaining origins and Spain separately.}
+
+For each of the first three suppliers, deleting one origin at a time gives 26 wins for
+one reference, four numerical ties and just one win for two, when Spain is removed.
+QSpider favours two in all 31 deletions. Spain passes the eligibility rules. Its large
+two-reference errors are evidence about the model and justify retaining the observation.
+
+\clearpage
+\section{Two geographic checks on the model}
+\subsection{Hong Kong depends on the request}
+From Hong Kong, NodeFleet beat Easy2Stake and Kalorius on warm primary balances in
+every session. All 36 of its replies fell between 256.12 and 300.15 ms. The fastest of
+the other two suppliers' 72 replies took 306.26 ms. Known and repeated balances show a
+similar ordering. Verified reuse rules out a new handshake on each primary.
+
+\tab{hk}{Hong Kong medians in ms. Original and warm refer to primary balances. The other
+columns are warm controls. For the initial chain request ($*$), subtract each connection
+acquisition before taking the median. This adjustment cannot create a paired warm trial.}
+
+The order reverses on the historical block check. Kalorius is faster than NodeFleet on all
+12 comparisons matched by session and control position. QSpider has the lowest pooled
+warm primary median, with higher times in sessions 4 and 5. Payload, processing and routing remain plausible factors. The contrast cannot locate a Hong Kong backend.
+
+\subsection{Singapore and Malaysia rule out an exact fit}
+For two origins $u,v$, let $d=\max_j|D_{uj}-D_{vj}|$ on the pooled TCP matrix. For every
+column, $D_{uj}\leq D_{vj}+d$. Taking the minimum over the same columns on both sides
+preserves this inequality. Exchanging $u$ and $v$ gives the opposite bound. The intercept
+cancels in the difference, so for \emph{any} nonempty common set $S$,
+\begin{equation}
+ |\widehat y_u-\widehat y_v|=\alpha|x_u(S)-x_v(S)|\leq\alpha d\leq4d .
+\end{equation}
+For Singapore and Malaysia $d=14.095\ms$. Even the largest permitted slope leaves a
+fitted gap of at most 56.38 ms. Three gaps exceed it.
+
+\fig[.92]{bound}{Measured absolute gaps versus the largest gap the model permits. A
+smaller observed gap, as for QSpider, passes this necessary condition alone.}
+
+For NodeFleet, the triangle inequality therefore requires at least $86.23-56.38=29.85\ms$
+of combined absolute error, up to rounding. Adding more reference columns cannot remove
+that discrepancy. It reflects a model limitation and cannot establish a minimum site count.
+
+\clearpage
+\section{What drives the QSpider result?}
+The warm singleton slopes for Easy2Stake, Kalorius, NodeFleet and QSpider are 1.052,
+1.066, 1.060 and 1.000. Corresponding delays are 5.60, 6.29, 12.11 and 30.64 ms.
+QSpider reaches the lower slope limit. Its session fits always select Northern Virginia
+alone or Northern Virginia with Mexico Central. We ask where the second column helps.
+
+\subsection{Attribute the gain to the tested origins}
+Write $a_{it}^{(K)}=100e_{it}^{(K)}/y_{it}$ for absolute percentage error. Assign each
+origin its share of the change in Equation~\eqref{eq:score},
+\begin{equation}
+ g_i=\frac{1}{6}\sum_{t:\,i\in I_t}
+     \frac{a_{it}^{(1)}-a_{it}^{(2)}}{n_t},\qquad
+ \sum_i g_i=\mathrm{MAPE}^{(1)}-\mathrm{MAPE}^{(2)} .
+\end{equation}
+This calculation uses fixed, unrounded predictions. Missing origins contribute zero.
+
+\fig[.94]{gain}{Contributions to the 0.675 percentage point reduction in session MAPE.
+Teal steps reduce error. Mexico Central gives back 0.137 points. The other 27 origins
+are combined, including both improvements and losses.}
+
+The three leading origins contribute 0.622 points. At Mexico Central, the mean held
+prediction falls from 87.35 to 32.34 ms, crossing the mean of the session medians
+(61.22 ms). The median of all replies there is slightly different at 62.03 ms.
+
+\tab{sensitivity}{QSpider MAPE under refitting. Gain is the unrounded difference in
+percentage points. Wins count sessions where two references score lower.}
+
+Keep Mexico as a probe but exclude its column and Ohio replaces it in every pair. Relaxing the slope bound gives pair slopes near 0.96. Removing the leading three origins from fitting and scoring leaves just 0.017 points. This exploratory deletion weakens the case for assigning a physical location to the second label.
+
+\clearpage
+\section{Occasional slow responses}
+\subsection{Count both events and waiting time}
+The median can conceal long waits. Of all 4,449 valid warm primary replies, including those without TCP coverage, 21 exceeded one second (0.47\%). We use this threshold for description and retain every valid timing.
+
+\fig{slow}{All 21 primary replies above one second. Circles denote NodeFleet and squares
+denote QSpider. Vertical offsets separate nearby observations in a session. No reply
+crossed the threshold in session 3.}
+
+\tab{tails}{Warm primary timings. The origins column counts probes with slow replies.
+P99 is the linearly interpolated 99th percentile. Share is the fraction of the supplier's
+summed response time attributable to waits over one second.}
+
+For durations $r_\ell$ in milliseconds, this last statistic is
+\begin{equation}
+ 100\,\frac{\sum_{\ell:\,r_\ell>1000} r_\ell}{\sum_\ell r_\ell}.
+\end{equation}
+For NodeFleet, 18 of 1,113 replies accounted for 19.48\% of the total wait. Probes
+can operate concurrently, so this fraction does not measure downtime. Five events
+occurred at primary position 3 in session 2. Schedules can drift, preventing a claim of
+simultaneous failure. All 21 acquisitions on reused connections took at most 0.114 ms. The timings cannot separate network stalls, upstream retries, cache misses and queues.
+
+\subsection{Why a slow reply can still influence a median model}
+In Spain, NodeFleet's median was 52.64 ms, its mean 228.82 ms and its maximum
+5,855.60 ms. The ratio of inverse-mean to inverse-median weight is
+$52.64/228.82\approx0.23$. Thus the mean can downweight an origin even when its
+typical latency is stable. Excluding waits over a second moves pooled regional medians by at most 0.96 ms. Excluding them only in training moves NodeFleet's singleton MAPE from 8.23\% to 8.22\%. The two uncertain calls have no observed durations.
+
+\clearpage
+\section{Testing against known destinations}
+\subsection{Can a stable answer be wrong?}
+Choose one TCP reference host as the target. Its region is known. Remove that host's
+local probe from fitting and testing to prevent a trivial match on the diagonal.
+Treat times to the target in five warm sessions as the training response. Use the
+\emph{original} campaign's pooled TCP matrix as the fixed predictor and fit with
+inverse-mean weights. Test on the remaining warm session.
+
+Repeat for all six holdouts and all 31 targets. Then exchange campaigns. Fixing the
+predictor in another campaign prevents the model from simply finding the identical
+column of the same observations. Both sides still use TCP on AWS. A signed application
+request adds work, and its destination may be outside the candidate network.
+
+\tab{controls}{Known TCP targets. Correct requires the single-reference fit to recover
+the true region in every fold. One and two give mean MAPE (\%) across destinations.
+Two wins counts targets with a reduction above $10^{-6}$ percentage points.}
+
+In the warm direction, Jakarta selects Singapore and Milan selects Zurich in all six
+folds. In reverse, Jakarta, Thailand, Calgary and Spain fail the all-six criterion.
+Two references improve percentage error for five warm targets with a single known
+destination. The success rate on these controls cannot be read as a probability that a
+supplier label is correct. Appendix~\ref{sec:stress} examines the related problem of
+routes that carry only a minority of requests.
+
+\section{Discussion and conclusion}
+\textbf{Measurements.} Within this workload and these sessions, the fastest origins are
+stable. The first three suppliers have closely aligned regional rankings. QSpider's
+ranking is distinct. The Hong Kong order depends on the request and occasional slow
+replies matter disproportionately to total waiting time. The results describe completed
+queries at AWS probes, with no weighting by actual user traffic.
+
+\textbf{Model-dependent interpretation.} The first three profiles resemble European TCP
+references, while QSpider resembles eastern North American references. Weighting changes
+the preferred city. Geographic omissions change the usefulness of a second reference.
+For repeated forecasts at a known probe, the simpler historical median is the stronger
+baseline here.
+
+\textbf{Physical inference.} These data contain no verified supplier topology, routing
+decisions or independent backend labels \cite{geo}. They cannot establish co-location,
+ownership, machine count, caching or forwarding. Another run of this schedule could
+extend the time series, but would leave those ambiguities. To test a location claim,
+the valuable additional evidence would be a cooperating endpoint with known routing
+and the same application protocol. The present descriptive study can stand on the
+two completed campaigns.
+
+\clearpage
+\appendix
+\section{Computation and independent checks}\label{sec:solver}
+\subsection{Solving the constrained absolute-error fit}
+For a fixed reference set write $x_i=x_i(S)$. Holding $\alpha$ fixed, sort the offsets
+$y_i-\alpha x_i$. As the intercept increases through an offset the slope of the absolute
+loss changes by twice its weight. Hence a weighted median, clipped below at zero,
+minimises the loss. If there is an interval of optimal intercepts, one endpoint suffices.
+We can find a joint optimum by searching the boundary lines
+\begin{equation}
+ \beta=0\qquad\text{or}\qquad \beta=y_i-\alpha x_i\geq0\quad (i\in I).
+\end{equation}
+On the line through observation $i$, the contribution from $j$ with $x_j\ne x_i$ is
+\begin{equation}
+ w_j |(y_j-y_i)-\alpha(x_j-x_i)|
+ = w_j|x_j-x_i|\left|\frac{y_j-y_i}{x_j-x_i}-\alpha\right| .
+\end{equation}
+A weighted median of these pairwise slopes solves the one-dimensional problem.
+Clip it to the allowed range and the constraint $\alpha x_i\leq y_i$. Skip infeasible
+lines. Equal inputs add a constant. Adding $(0,0)$ as an anchor covers the zero-intercept
+boundary. Evaluate the full loss at these candidates and keep the minimum.
+
+\subsection{Discarding candidates without changing the answer}
+A trial slope with its optimal nonnegative intercept gives an attainable loss. To
+bound the loss of another set, choose any vector $u$ with $\sum_i u_i=0$ and
+$|u_i|\leq w_i$. For every feasible pair,
+\begin{equation}
+ L\geq\sum_i u_i(y_i-\alpha x_i-\beta)
+   =\sum_i u_i(y_i-\alpha x_i)
+   \geq\min_{a\in\{1,4\}}\sum_i u_i(y_i-a x_i).
+\end{equation}
+The last expression uses the endpoints of the permitted interval because the sum is
+linear in $a$. The code uses the corresponding endpoints for sensitivity fits. It
+assigns signed weights on either side of a trial weighted median and balances the
+remaining weight at the median. A set is discarded only if the bound exceeds the best
+attainable loss by more than $10^{-7}$.
+
+For losses within $10^{-9}$ of the minimum, the first set in the archived region order
+wins. Equal weights use the midpoint of the middle offsets for even samples.
+The numerical tests compare the screened and unscreened solver with an independent
+intersection search on small examples. The published predictions provide a second
+check on the full data.
+
+\subsection{Coverage and fold variability}
+Each fit requires at least 16 training origins and each held session at least 16 test
+origins across groups. The pipeline checks complete prediction coverage before scoring.
+
+\fig[.88]{folds}{One-reference MAPE minus two-reference MAPE for the six session holdouts.
+Positive values favour two. Lines join the extremes, dots run from session 1 to 6 within
+each row, and numbers show the mean change.}
+
+\clearpage
+\section{Synthetic recovery and mixed routing}\label{sec:stress}
+\subsection{Can we recover a generating set?}
+In each of 720 trials draw one to three columns of the original TCP matrix. For
+separated sets require every pair's mean two-way connection time to be at least 70 ms.
+For European sets require at most 40 ms and choose from the eight European regions.
+For a singleton the distance condition is vacuous.
+
+Use the original session paths. For each origin and session simulate eight replies
+by adding resampled, median-centred timing noise from that cell of one randomly chosen
+original supplier. With path $x_{it}$, noise $\epsilon$ and regional offset $b_i$,
+the generated reply in milliseconds is
+\begin{equation}
+ r=\max\{0.01,\ 3.5x_{it}+100+b_i+\epsilon\}.
+\end{equation}
+Set $b_i$ to zero or half the median-centred regional residual from the supplier's
+pooled equal-weight singleton fit. Fit all three sizes with equal weights on five sessions.
+Choose the size with lowest MAE in one randomly held session. Exact recovery requires
+the entire selected set to match, including its size.
+
+\tab{recovery}{Exact recoveries out of 60 trials per size and condition. The total is
+595 of 720. Closely spaced candidate columns can substitute for one another.}
+
+\subsection{Can a minority route disappear?}
+For a further 360 trials, use London by default. Only where the Hong Kong path is
+shorter, send the stated share of eight samples via Hong Kong. Use the same timing
+noise and selection rule, with zero regional offset.
+
+\tab{mixture}{Selected size in 60 trials per routing share. Shares refer only to origins
+where Hong Kong is nearer. The generator has at most two routes.}
+
+At a quarter share, all trials select a singleton. At a half share, 20 select three
+references. A median can hide a minority route, and selecting a larger set can invent
+apparent complexity. The held sample here selects size, so it provides no separate
+test of that choice. These frequencies depend on the synthetic generator. They cannot
+estimate how often the measured suppliers used multiple backends.
+
+\clearpage
+\section{Regional medians}
+\tab{origins}{Pooled primary response times in ms. The first three numeric columns give
+the original campaign and the final four the warm campaign. Bold indicates the lowest
+warm median in each row, chosen before rounding. Origins follow Figure~\ref{fig:matrix}.}
+
+\noindent E2S denotes Easy2Stake, KAL Kalorius, NF NodeFleet and QS QSpider.
+Each original median uses 48 replies. Warm medians use 36, except for Osaka (33 per
+supplier) and QSpider in Malaysia (33). Pooled medians include valid replies from
+incomplete sessions, as detailed in Section~\ref{sec:coverage}.
+
+\clearpage
+\section{Directed network measurements}
+Read from a probe on the left to a destination along the top. The two rings mark
+Mexico Central's local and Northern Virginia references. Pooled medians describe
+the network over the study. The example in Section~\ref{sec:validation} uses session 1
+alone, which is why its values can differ slightly.
+
+\fig[.94]{matrix}{Pooled warm TCP connection times. Colour bins match the interactive
+matrix. White rules separate the 13 groups withheld in geographic validation.
+The short local diagonal is measured between different hosts.}
+
+\noindent The groups comprise eastern and western North America, Mexico, South America,
+western Europe, central and northern Europe, the Middle East, Africa, South Asia,
+Southeast Asia, East Asia, Northeast Asia and Oceania. Group membership is fixed in
+\code{assets/regions.json}. The explorer shows individual sessions and both directions.
+
+\clearpage
+\section{Reproducing the study}
+\subsection{Trace the sources}
+The repository reads the two preserved public exports, checks their SHA-256 digests
+and member inventories, and reconciles schedules, recorded flags and counts before
+fitting. Times reported in nanoseconds are divided by $10^6$. The source tables are
+\code{rpc.csv} and \code{rtt.csv} for the original campaign, and \code{warm.csv}
+and \code{reference\_attempts.csv} for the warm campaign. The distributed warm ledger is
+\code{attempts.csv}. Reproduction needs no cloud account or signing material.
+
+With the numerical and typesetting dependencies installed, run
+\code{python reproduce.py --report} from the repository root. The build fits from
+individual timings, then compares 900 original fits and 4,464 predictions plus 756 warm
+fits and 6,660 predictions with archived results at absolute tolerance $10^{-7}$.
+Run \code{python tests/verify.py build/results.json} to check published claims.
+
+\subsection{Follow a result across formats}
+In \code{warm\_predictions.csv}, select the session design, QSpider, inverse-mean
+objective, session 1 and origin \code{mx-central-1}. The rows for one and two references
+give Table~\ref{tab:worked}. To recover the five TCP observations, select that origin
+and window in the warm TCP file with destination \code{us-east-1}. In the explorer,
+open Model and inspect the linked matrix.
+
+The paper and explorer use the same \code{results.json}. The synthetic controls are
+in \code{stress.csv}, generated with NumPy's \code{SeedSequence} using base 2026120702
+and scenario and replicate indices. The public projections allow numerical replay.
+They exclude the raw signed envelopes, complete private traces, credentials, billing
+and cleanup receipts. Reproduction therefore does not independently certify those
+events.
+
+\subsection{Suggested citation}
+mykyal (2026). \emph{The geography of Pocket MainNet latency}. Independent research
+edition, December 2026.\par\noindent
+\url{https://github.com/mykyal/pocket-mainnet-latency}
+
+\begingroup
+\small
+\begin{thebibliography}{6}
+\setlength{\itemsep}{3pt}
+\bibitem{original} Original 31-region campaign. \emph{MainNet public projection},
+\code{mainnet\_public\_v1.zip}. Design, provenance, primary and TCP records. The
+original analysis candidate supplies the archived prediction fixture.
+\bibitem{warm} Persistent-connection campaign. \emph{Warm results},
+\code{Warm\_Results.zip}. Attempt ledger, timing projections, validity flags and
+comparison tables. The accompanying protocol appears in \code{collection/METHODS.md}.
+\bibitem{trace} The Go Authors. \href{https://pkg.go.dev/net/http/httptrace}{\emph{Package
+net/http/httptrace}}. Connection acquisition, reuse and write events.
+\bibitem{roberts} Roberts, D.~R. et al. (2017).
+\href{https://doi.org/10.1111/ecog.02881}{Cross-validation strategies for data with
+temporal, spatial, hierarchical, or phylogenetic structure}. \emph{Ecography} 40, 913--929.
+\bibitem{bengio} Bengio, Y. and Grandvalet, Y. (2004).
+\href{https://jmlr.csail.mit.edu/papers/v5/grandvalet04a.html}{No unbiased estimator
+of the variance of K-fold cross-validation}. \emph{JMLR} 5, 1089--1105.
+\bibitem{geo} Katz-Bassett, E. et al. (2006).
+\href{https://www.columbia.edu/~ebk2141/papers/geoloc-imc06.pdf}{Towards IP geolocation
+using delay and topology measurements}. \emph{ACM Internet Measurement Conference}.
+\end{thebibliography}
+\noindent Map outlines from Natural Earth. Probe coordinates are illustrative. This is an independent analysis of the supplied exports.
+\endgroup
+\end{document}

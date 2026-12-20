@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Pocket MainNet · Latency atlas</title>
+<style>
+%%FONTS%%
+:root{color-scheme:dark;--bg:#141a20;--paper:#1c242b;--deep:#161e25;--stroke:#303c46;--muted:#a5b3c1;--ink:#f3f6fa;--blue:#65acff;--accent:#418eff;--mint:#49dbc0;--mono:Mono,monospace}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 17% 85px,#142b46,transparent 620px),var(--bg);font:15px/1.52 DM,system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.wrap{width:min(91%,1280px);margin:auto}header{background:#161d22;border-bottom:1px solid var(--stroke)}
+.top,.brand,.row,.tools,.keys,.mini,.nav,.pills,footer,.legend,.stats{display:flex;align-items:center;gap:12px}
+.top,.row,footer,.mini{justify-content:space-between}.row,.keys,.tools,.mini,.pills,.legend,footer{flex-wrap:wrap}
+.top{height:65px}.brand{font:700 19px Space;letter-spacing:-.6px;white-space:nowrap;gap:10px}.brand svg{color:var(--blue)}
+.brand span{color:var(--muted);font:14px DM;letter-spacing:0;border-left:1px solid var(--stroke);padding-left:15px;margin-left:6px}
+button,select{color:var(--ink);background:#222b33;font:700 14px DM;cursor:pointer;border:1px solid #35424e;padding:9px 13px;border-radius:8px;max-width:100%;transition:background .16s,border-color .16s,color .16s}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+button:hover,select:hover{border-color:#527292;background:#263b50}button:focus-visible,select:focus-visible,[tabindex]:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.primary{color:#e0efff;background:#193653;border-color:#265285}.tools{gap:8px}
+.primary:hover{background:#254e77}.primary svg,button svg{flex:none}
+h1,h2,h3,p,figure{margin:0}h1,h2,h3,.big{font-family:Space,DM,sans-serif;line-height:1.2;letter-spacing:-.032em}
+h1{font-size:clamp(27px,2.5vw,36px);margin-bottom:6px}h1 span{color:var(--blue)}h2{font-size:19px}h3{font-size:17px}
+p{max-width:82ch}p+p{margin-top:12px}.muted,small,footer,.legend{color:var(--muted)}small{display:block;font-size:13px;line-height:1.5}
+.hero{padding:30px 0 16px}.hero p{font-size:16px;color:#b8c6d5}
+.context{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:9px}.context::before{content:'';background:var(--mint);height:7px;width:7px;border-radius:50%}
+.nav{gap:4px;border-bottom:1px solid var(--stroke);margin-bottom:22px;overflow-x:auto;scrollbar-width:thin}
+.nav button,.pills button{background:none;color:var(--muted);white-space:nowrap;border:0}
+.nav button{border-radius:0;padding:15px 16px 14px;border-bottom:2px solid transparent;font-size:15px;gap:9px}
+.nav button.active,.nav button:hover{color:white;border-bottom-color:var(--accent)}.nav button.active svg{color:var(--blue)}
+.nav button:focus-visible,.pills button:focus-visible{outline-offset:-3px}
+.pills{width:fit-content;background:var(--deep);padding:4px;gap:2px;border-radius:10px;border:1px solid var(--stroke);max-width:100%}
+.pills button{padding:7px 11px}.pills button:hover{color:white}.pills .active{background:#303e49;color:white;box-shadow:0 1px 4px #09152129}
+.panel{background:var(--paper);border:1px solid var(--stroke);border-radius:13px;padding:22px;min-width:0}
+.panel+.panel{margin-top:16px}.columns>.panel+.panel{margin:0}
+.columns,.kgrid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(340px,1fr);gap:16px;margin:16px 0}
+.duo{grid-template-columns:repeat(2,minmax(0,1fr))}.kgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kgrid>.panel+.panel{margin:0}.kgrid b{display:block;margin-bottom:10px}
+.overview{margin-top:0}.statgrid{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.stat{padding:16px 20px;background:#1c252ded;border:1px solid var(--stroke);border-radius:12px}
+.eyebrow,.stat small,.step{color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.stat small{display:flex;align-items:center;gap:8px}.stat strong{font:700 29px Space;letter-spacing:-1px;display:block;margin-top:5px}
+.stat svg{color:var(--color)}.intro{margin:12px 0 21px}.intro h2{font-size:24px;margin-bottom:5px}.intro p{color:var(--muted);font-size:15px}
+.stats{gap:22px}.stats b,.big{font:700 25px Space;letter-spacing:-.04em}
+.map{background:radial-gradient(ellipse at 46% 45%,#172e44,#19242d 70%);overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+.map .tools{gap:3px}.map button{padding:5px 8px;font-size:13px;color:var(--muted);background:transparent;border:1px solid transparent}
+.map button.active,.map button:hover{color:#cfe5ff;background:#233a51;border-color:#314c68}
+.map svg,svg.chart{width:100%;display:block}.map svg{overflow:hidden}.point,[data-pair],[data-event],svg [data-origin]{cursor:pointer}
+.point:hover .pin,.point:focus .pin,[data-event]:hover,[data-event]:focus,[data-pair]:hover,rect[data-origin]:hover{stroke:white;stroke-width:2.4}
+#mapbox{margin:10px -8px;position:relative}.tip{position:fixed;pointer-events:none;border:1px solid #425466;box-shadow:0 6px 22px #07132066;padding:8px 12px;background:#101921;z-index:12;border-radius:7px;max-width:90vw;font-size:14px}
+.legend{gap:12px;font-size:13px}.legend i,.dot{display:inline-block;background:var(--color);height:9px;width:9px;border-radius:3px;margin-right:6px;vertical-align:middle}
+button .dot{margin:0}.dot{border-radius:50%}.legend b{font-weight:400;color:#d3e0ec}
+.side{display:flex;flex-direction:column;gap:14px;justify-content:space-around}.side select{font:700 21px Space;width:100%;padding:8px}
+.barrow{display:grid;grid-template-columns:110px 1fr 68px;align-items:center;gap:9px;font-size:14px;padding:8px 0}.barrow .num{text-align:right;font-size:13px}
+.track{background:#303e48;height:8px;border-radius:4px}.fill{background:var(--color);height:100%;border-radius:4px}
+.rule{border-top:1px solid var(--stroke);padding-top:15px}.note{font-size:14px;color:#c4d7eb;padding:13px 17px;border-left:2px solid var(--blue);background:#213040;border-radius:0 7px 7px 0}
+.note b,.good,.best{color:var(--mint)}.section{margin:20px 0 14px}.scroll{overflow:auto;max-width:100%;scrollbar-width:thin}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px;margin:14px 0}
+th,td{padding:12px 13px;text-align:right;border-bottom:1px solid var(--stroke)}
+th{font-size:13px;font-weight:400;background:#182129;color:#b1c1d1}th:first-child,td:first-child{text-align:left}
+td:first-child button{background:none;color:var(--blue);font-size:inherit;border:none;padding:0}td:first-child small{font:12px var(--mono);margin-top:3px}
+td:not(:first-child),.num,.micro,.code{font-family:var(--mono)}tbody tr:hover,.selected{background:#233341}.selected td:first-child{box-shadow:inset 2px 0 var(--blue)}
+.best{background:#1c393a}.bad{color:#ff977b}.keys{font-size:14px;gap:15px}.keys span{white-space:nowrap}
+.subhead{font-size:14px;margin:6px 0 16px}.copy{font-size:16px;line-height:1.6}.copy h2{font-size:26px;margin:9px 0 16px}.copy .note{margin-top:18px}
+.tabblock{padding:16px 0}.micro{font-size:12px;color:var(--muted)}.chart{margin:15px 0;overflow:visible}.chart text{font:12px DM}
+.mini{background:#16212a;border-radius:9px;gap:10px;padding:15px}.mini strong{font:700 21px Space}
+footer{padding:22px 0;font-size:13px;border-top:1px solid var(--stroke)}
+dialog{max-width:min(690px,94vw);border:1px solid #475662;border-radius:15px;padding:25px;background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:#060d16bb}dialog h3{margin:19px 0 7px}dialog p{font-size:15px}pre{white-space:pre-wrap;font:12px var(--mono)}
+.matrix{display:block;margin:auto;width:100%;min-width:600px;max-width:732px}
+.bins{display:grid;grid-template-columns:repeat(4,1fr);font:12px var(--mono);gap:10px 1px;margin-top:10px}
+.bins i{display:block;height:10px;margin-bottom:3px}.paths label{color:var(--muted);font-size:13px}
+.plot{display:block;width:100%;max-width:665px;margin:14px auto}.plot text{font-family:DM,sans-serif}.plot .digits{font-family:Mono,monospace}
+summary{color:var(--blue);cursor:pointer;font-weight:700}details{margin-top:14px}details p{margin-top:10px}
+math{font-size:1.45em;background:var(--deep);border-radius:8px;padding:16px;margin:15px 0}
+.campaign th,.campaign td{padding:10px 5px}.campaign td:first-child{color:var(--muted)}.campaign td:last-child,.step{color:var(--blue)}
+.sequence{display:flex;flex-wrap:wrap;gap:14px;margin:16px 0 6px}.sequence div{flex:1 1 160px;border-top:3px solid var(--stroke);padding:10px 0}
+.sequence div.measured{border-color:var(--mint)}.sequence b{display:block;margin-top:4px}
+.walk{display:flex;justify-content:space-between;gap:10px;margin:24px 0;align-items:center}.walk .hint{font-size:13px;color:var(--muted)}
+.step{display:block;margin-bottom:8px}.formula{font:700 23px Space;margin:15px 0}.formula b{color:var(--mint)}.tally{display:grid;grid-template-columns:1fr auto;gap:10px 18px;margin:20px 0}.tally span{color:var(--muted)}.tally b{text-align:right}
+@media(max-width:1140px){.wrap{width:94%}.panel{padding:18px}.nav button{padding:13px 10px}.columns:not(.duo){grid-template-columns:minmax(0,1.6fr) minmax(340px,1fr)}.map button{font-size:12px}.stat{padding:15px}}
+@media(max-width:940px){.columns,.columns:not(.duo){grid-template-columns:1fr}.paths .side,.overview .quick{order:-1}.stats,.context{display:none}.nav{gap:1px}.nav button{font-size:14px}.map{min-height:0}.statgrid{gap:10px}.stat small{font-size:11px}.stat strong{font-size:25px}.kgrid{grid-template-columns:1fr}.intro{margin-bottom:15px}.brand span{font-size:13px}}
+@media(max-width:720px){.top{height:57px}.top button{padding:7px 10px}.brand span,.walk .hint,.nav svg{display:none}.statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:20px 0 9px}.hero p{font-size:15px}.nav{margin-bottom:15px}.nav button{padding:12px 11px}.wrap{width:92%}.panel{padding:16px}.barrow{grid-template-columns:97px 1fr 58px}.pills button{font-size:13px;padding:7px 9px}.pillbar{display:flex;flex-wrap:wrap}.plot{min-width:390px}.chart text{font-size:11px}.intro h2{font-size:22px}.brand{font-size:17px}.stat{padding:12px}.stat strong{font-size:23px}.map h2{font-size:18px}table{font-size:13px}td,th{padding:10px}.side select{font-size:19px}.copy h2{font-size:22px}#mapbox{margin:16px -12px}.legend{gap:7px}.walk button{padding:9px}}
+@media(max-width:470px){.top .tools button{font-size:13px;padding:7px}.top .tools svg{display:none}.brand{gap:6px}.map button{padding:8px 4px}.map .tools{gap:2px}.top .tools{gap:5px}.pills button{font-size:13px}.stat small{letter-spacing:.03em}.sequence div{flex-basis:125px}.statgrid{gap:8px}.walk button{font-size:13px}}
+#main>.weights{margin:16px 0}
+.weights .row>p,.paired .row>p{margin:0}.weights .scroll{margin-bottom:8px}
+.weights button,.quick button{font-size:inherit;background:none;padding:4px 0;border:none}
+.weights td:nth-child(2){min-width:158px}.weights .share{display:grid;grid-template-columns:minmax(74px,1fr) 58px;gap:8px;align-items:center}
+.share .track{height:9px;background:#3a4957}.weights td:first-child,.quick td:first-child{font-family:DM,sans-serif}
+.weights .selected button{color:var(--blue)}.quick .signal{border-top:1px solid var(--stroke);margin:18px 0 0;padding-top:15px}
+.quick .signal strong{font:700 28px Space;color:var(--mint);letter-spacing:-.04em}.quick .signal p{font-size:14px;margin:5px 0 12px}
+.quick .signal button{font-size:14px;color:var(--blue)}.quick button:hover,.weights button:hover{color:white;text-decoration:underline}
+.quick table{margin:4px 0}.quick th,.quick td{padding:12px 3px}.quick td:nth-child(2){font-family:DM,sans-serif}
+.paired{display:flex;flex-direction:column;gap:12px}.paired .row,.weights .row{gap:10px}
+.paired .pair{display:flex;flex-direction:column;gap:6px}
+.pair b,.pair .num{font-size:14px}.pair .range{position:relative;height:14px;margin:0 7px}
+.range:before,.range i{position:absolute;content:'';top:6px;height:2px;border-radius:4px}
+.range:before{background:var(--stroke);width:100%}.range i{background:var(--color);left:var(--start);width:var(--span)}
+.range i:before,.range i:after,.pairkey i{content:'';width:10px;height:10px;border-radius:50%;border:2px solid var(--color);background:var(--paper)}
+.range i:before,.range i:after{position:absolute;top:50%;transform:translate(-50%,-50%)}.range i:before{left:0;background:var(--color)}.range i:after{left:100%}
+.pairkey{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px;--color:#ccdaea}.pairkey i:last-of-type{background:#ccdaea;margin-left:8px}
+.pair .num em{font-style:normal;color:var(--muted)}.paired small{margin-top:auto}
+@media(max-width:720px){.quick th,.quick td{padding:10px 2px}.paired .row{gap:6px}.pair .num,.pair b{font-size:13px}.paired select{font-size:14px}.walk>span:first-child{max-width:60%}.nav{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0}
+ .nav button{grid-column:span 3;padding:11px 0;font-size:13px}.nav button:nth-child(n+5){grid-column:span 4}
+ .quick .signal{margin-top:12px;padding-top:12px}
+ .weights .scroll table,.weights .scroll tbody,.weights .scroll tr{display:block;width:100%}.weights .scroll thead{display:none}.weights .scroll td{border:none;display:flex;justify-content:space-between;padding:4px 9px;align-items:center}
+ .weights .scroll tr{padding:8px 0;border-top:1px solid var(--stroke)}.weights .scroll td:not(:first-child):before{content:attr(data-label);font:13px DM;color:var(--muted)}.weights .share{min-width:55%}
+ .weights .scroll td:first-child{font-weight:700}.weights .scroll td:nth-child(3){display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px;white-space:normal}.weights .scroll td:nth-child(3):before{text-align:left}.hero{gap:8px}.quick table{font-size:13px}}
+@media print{header,.tools,.pills,.nav,footer,.walk{display:none}.wrap{width:100%}.panel{break-inside:avoid}.scroll{overflow:visible}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+<div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 17v6M10 9v14M17 4v19M24 13v10" stroke="currentColor" stroke-width="3.8" stroke-linecap="round"/></svg>Latency Lab<span>Independent research</span></div>
+<div class="tools"><button id="method">Methods</button><button id="download" class="primary"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4"/></svg>Export CSV</button></div>
+</div></header>
+<div class="wrap"><div class="hero row"><div><h1>Pocket MainNet <span>latency</span></h1><p>What can Ethereum response times tell us about where requests are served?</p></div><div class="context">Fixed dataset &nbsp; / &nbsp; December 2026</div></div>
+<nav class="nav" aria-label="Study chapters" id="nav"></nav></div>
+
+<main class="wrap" id="main"></main>
+<noscript>This offline explorer needs JavaScript enabled in your browser.</noscript>
+<div class="wrap"><footer><span>mykyal · Independent study · Unaffiliated with Pocket Network</span><span>Offline data · Approximate AWS origins · Natural Earth</span></footer></div>
+<div class="tip" id="tip" hidden></div>
+<dialog id="info"><div class="row"><h2>Reading the research</h2><button id="close">Close ×</button></div>
+<h3>What is timed?</h3><p>Elapsed time from the signed client’s transport call to receipt of the full response body. Signing and subsequent response validation fall outside this interval. Each primary call queried an Ethereum balance at a fixed historical block. Successful responses can still involve caches or forwarding.</p>
+<h3>Two campaigns</h3><p>The original campaign used separate client processes. The second used verified connection reuse. Sessions 1–6 belong to their respective campaigns. Timing conditions, workload and operators may differ. QSpider appears only in the second campaign.</p>
+<h3>Coverage</h3><p>4,464 original primaries and 4,449 warm primaries. Osaka lost its TCP round in session 4. Its 12 valid replies still enter descriptive medians. Malaysia retained three QSpider primaries in session 5. Requiring all controls removes this additional cell. Unknown and skipped outcomes have no duration.</p>
+<h3>Prediction</h3><p>Each model chooses exactly K of 31 TCP reference regions. It scales the shortest reference time by a number between 1 and 4 and adds a nonnegative intercept. Absolute deviations receive equal weight, or are divided by training mean or median latency. The warm study specified the inverse mean. Inverse median is the recommended sensitivity for typical latency. References are model parameters. They do not locate a machine.</p>
+<math display="block" aria-label="Predicted response time equals alpha times the minimum TCP time among selected references plus beta"><msub><mover accent="true"><mi>y</mi><mo>ˆ</mo></mover><mi>i</mi></msub><mo>=</mo><mi>α</mi><munder><mo movablelimits="false">min</mo><mrow><mi>j</mi><mo>∈</mo><mi>S</mi></mrow></munder><msub><mi>D</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>+</mo><mi>β</mi></math>
+<p>Read row <i>i</i> of the TCP matrix. Of the reference columns in the chosen set <i>S</i>, take the smallest median <i>D</i>. Multiply by the fitted scale α, then add the fitted delay β. The Model chapter works through a single prediction.</p>
+<h3>Validation</h3><p>Session tests use five sessions to fit each model and the held session’s TCP times to predict its supplier medians. Blocked tests also withhold all supplier data from one of 13 groups. Each origin gets one vote in a session and each session gets one vote overall. Mean absolute percentage error (MAPE) divides each miss by its observed median. Mean absolute error (MAE) is in milliseconds.</p>
+<h3>Export</h3><p>CSV exports the current view, including all matches for filtered requests. Regional samples include partial cells. See the repository for input archives, complete predictions, dependencies and verification tests.</p>
+<details><summary>Regional groups and source digests</summary><div id="provenance" style="overflow-wrap:anywhere"></div></details>
+<details><summary>Typeface notices</summary><pre>%%LICENCE%%</pre></details></dialog>
+<script id="dataset" type="application/json">%%INPUT%%</script>
+<script>
+
+'use strict';
+const data=JSON.parse(document.getElementById('dataset').textContent), {geo,names}=data, regions=geo.regions;
+const el=id=>document.getElementById(id), cols=['#5aabff','#45d7b7','#ffbd54','#bd9bff'];
+const tabs=['Atlas','Validation','Findings','Slow replies','Design','Model','Limits'];
+const state={page:4,compareAt:1,demo:0,source:'warm',supplier:2,origin:1,mode:0,probe:25,destination:27,round:1,zoom:0,order:'median',weight:'inverse_mean',blocked:0,metric:'mape',k:0,story:0,who:'all',region:'all',session:'all',cut:'1000'};
+let csv=[];
+const ids=regions.map((x,i)=>i),label=i=>regions[i].label, fmt=(v,n=1)=>v==null||!Number.isFinite(v)?'—':v.toFixed(n);
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const table=(headers,rows)=>`<div class="scroll"><table><thead><tr>${headers.map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const dot=i=>`<i class="dot" style="--color:${cols[i]}"></i>`;
+const pills=(key,opts)=>`<div class="pills">${opts.map((v,i)=>`<button data-key="${key}" data-val="${i}" aria-pressed="${state[key]===i}" class="${state[key]===i?'active':''}">${v}</button>`).join('')}</div>`;
+const select=(key,opts,aria)=>`<select id="${key}" data-change="${key}" aria-label="${aria}">${opts.map(([v,text])=>`<option value="${v}" ${String(state[key])===String(v)?'selected':''}>${text}</option>`).join('')}</select>`;
+const locations=ids.map(i=>[i,label(i)]).sort((a,b)=>a[1].localeCompare(b[1]));
+const action=(i,text=label(i))=>`<button data-origin="${i}">${text}</button>`;
+const nameTag=i=>dot(i)+names[i];
+const intro=(title,text,stats)=>`<div class="intro row"><div><h2>${title}</h2><p>${text}</p></div><div class="stats">${stats.map(([n,desc])=>`<div><b>${n}</b><small>${desc}</small></div>`).join('')}</div></div>`;
+const box=(title,content,sub='')=>`<section class="panel"><h2>${title}</h2><p class="muted subhead">${sub}</p>${content}</section>`;
+const bars=(items,max,suffix='')=>items.map(([text,val,i])=>`<div class="barrow"><b>${text}</b><div class="track"><div class="fill" style="--color:${cols[i]};width:${Math.min(100,100*val/max)}%"></div></div><span class="num">${fmt(val)}${suffix}</span></div>`).join('');
+function trend(series,colors,caption){
+ const values=series.flat().filter(x=>x!=null);
+ const a=Math.min(...values),b=Math.max(...values),pad=Math.max(1,(b-a)*.15);
+ const x=i=>44+54*i,y=v=>107-92*(v-a+pad)/(b-a+2*pad);
+ let svg=[0,.5,1].map(t=>`<path stroke="#384754" d="M40 ${15+92*t}H320"/><text x="34" y="${19+92*t}" text-anchor="end" font-size="10" fill="#b3c4d4">${fmt(b+pad-(b-a+2*pad)*t,0)}</text>`).join('');
+ svg+=Array.from({length:6},(_,h)=>`<text x="${x(h)}" y="127" text-anchor="middle" font-size="10" fill="#b3c4d4">S${h+1}</text>`).join('');
+ series.forEach((v,i)=>{v.forEach((t,h)=>{
+ if(t==null)return;
+ if(h&&v[h-1]!=null)svg+=`<path fill="none" stroke="${colors[i]}" stroke-width="2" d="M${x(h-1)} ${y(v[h-1])}L${x(h)} ${y(t)}"/>`;
+ svg+=`<circle cx="${x(h)}" cy="${y(t)}" r="3.8" fill="${colors[i]}" stroke="#1c242b" stroke-width="1" data-tip="${colors===cols?names[i]:'K = '+(i+1)} · S${h+1} · ${fmt(t,2)}"><title>${fmt(t,2)}</title></circle>`;
+ })});
+ return `<svg class="chart" viewBox="0 0 334 135" role="img" aria-label="${caption}">${svg}</svg>`;
+}
+const ramp=['#67ebcd','#82cde9','#eccb75','#ff9770','#f47791'];
+const limit=()=>state.source==='warm'?[25,75,150,250]:[80,230,460,760];
+const shade=(v,levels,palette=ramp)=>palette[levels.filter(c=>v>=c).length];
+const winner=(s,i)=>s.findIndex(x=>x.median[i]===Math.min(...s.map(v=>v.median[i])));
+function residual(x,i){
+ const pred=x.models.inverse_mean[0].predictions;
+ return mean(pred.map((p,h)=>p[i]==null?null:x.sessions[h][i]-p[i]).filter(v=>v!=null));
+}
+// Equal Earth world view and four local, latitude-adjusted views.
+const views=[['World'],['Europe',10,49,49],['Asia Pacific',115,6,200],['Americas',-88,14,215],['Africa',22,-14,123]];
+const maps=new Map();
+function geography(zoom){
+ if(maps.has(zoom))return maps.get(zoom);
+ const [,cx,cy,span]=views[zoom], rad=Math.PI/180;
+ function project(lon,lat){
+  if(zoom)return [425+850*(lon-cx)*Math.cos(cy*rad)/span,206-850*(lat-cy)/span];
+  const a=Math.asin(Math.sqrt(3)/2*Math.sin(lat*rad)),t=a*a,u=t*t*t;
+  return [425+151*lon*rad*Math.cos(a)/(.8660254*(1.340264-.243318*t+u*(.006251+.034164*t))),
+          225-151*a*(1.340264-.081106*t+u*(.000893+.003796*t))];
+ }
+ const path=points=>'M'+points.map(p=>project(...p).map(t=>t.toFixed(1)).join(',')).join('L');
+ const land=geo.world.map(line=>path(line)+'Z').join('');
+ const seq=(n,f)=>Array.from({length:n},(_,j)=>f(j));
+ const grid=seq(13,i=>path(seq(61,j=>[30*i-180,3*j-90]))).join('')+seq(7,i=>path(seq(121,j=>[3*j-180,25*i-75]))).join('');
+ const layer=`<path d="${grid}" stroke="#344959" fill="none" opacity=".52" stroke-width=".8"/><path d="${land}" fill="#344c5f" stroke="#587488" stroke-width=".65"/>`;
+ const xy=regions.map(r=>project(r.lon,r.lat));
+ maps.set(zoom,{xy,layer});return {xy,layer};
+}
+function mapView(s,design=false){
+ const {supplier,origin,mode,zoom}=state,{xy,layer}=geography(zoom);
+ const levels=mode===2?[-25,-5,5,25]:limit(),pal=mode===2?['#4d8df2','#8bcfff','#d7e5eb','#ffb879','#ff7c76']:ramp;
+ const visible=ids.filter(i=>xy[i][0]>7&&xy[i][0]<843&&xy[i][1]>8&&xy[i][1]<401);
+ const dots=visible.filter(i=>design||i!==origin);
+ if(!design&&visible.includes(origin))dots.push(origin);
+ const labelSet=zoom?visible:[27,25,0,16,26,9,1,3,29,6];
+ let labels='',points='',taken=[];
+ for(const i of dots.slice().reverse()){
+  const [x,y]=xy[i], picked=!design&&i===origin;
+  if(!picked&&!labelSet.includes(i))continue;
+  const w=label(i).length*7.5+16;
+  for(const [dx,dy] of [[13,-9],[-13-w,-9],[-w/2,14],[-w/2,-33],[11,-30],[-w-11,-30]]){
+   const l=x+dx,t=y+dy;
+   if(l<1||l+w>849||t<0||t+21>410||taken.some(([a,b,c])=>l<a+c+4&&l+w>a-4&&t<b+23&&t+23>b))continue;
+   if(!picked&&dots.some(j=>xy[j][0]>l-6&&xy[j][0]<l+w+6&&xy[j][1]>t-7&&xy[j][1]<t+27))continue;
+   labels+=`<g pointer-events="none"><rect x="${l}" y="${t}" width="${w}" height="21" rx="4" fill="${picked?'#dfedff':'#132231'}" opacity=".94"/><text x="${l+w/2}" y="${t+14.7}" fill="${picked?'#102131':'#cfdeed'}" text-anchor="middle" font-size="13" font-weight="700">${label(i)}</text></g>`;
+   taken.push([l,t,w]);break;
+  }
+ }
+ for(const i of dots){
+  const [x,y]=xy[i], picked=!design&&i===origin;
+  const win=winner(s,i),v=mode===2?residual(s[supplier],i):s[mode===1?win:supplier].median[i];
+  const colour=design?'#61b6ff':mode===1?cols[win]:shade(v,levels,pal);
+  const info=label(i)+' · '+(design?regions[i].id+' · Compare suppliers':(mode===1?names[win]+' · ':'')+(v>0&&mode===2?'+':'')+fmt(v)+' ms');
+  points+=`<g class="point" tabindex="0" role="button" aria-label="${info}" data-tip="${info}" data-origin="${i}" transform="translate(${x},${y})">
+   <circle r="${picked?14:10}" fill="${colour}" fill-opacity=".18" stroke="${picked?'white':'none'}" stroke-width="1.5"/>
+   <circle class="pin" r="${zoom||picked?6:5.3}" fill="${colour}" stroke="#11202e" stroke-width="1.4"/></g>`;
+ }
+ const legend=design?' <b>● &nbsp; Probe + TCP reference</b> <span>Select an origin to compare suppliers →</span>':mode===1?s.map((v,i)=>`<span>${nameTag(i)}</span>`).join(''):pal.map((c,i)=>`<span><i style="--color:${c}"></i>${i===0?'&lt; '+levels[0]:i===4?'≥ '+levels[3]:levels[i-1]+' to '+levels[i]}</span>`).join('')+' ms';
+ return `<section class="panel map"><div class="row"><h2>${design?'Measurement origins':['Median latency','Fastest supplier','Observed − predicted'][mode]}</h2><div class="tools">${views.map(([t],i)=>`<button aria-pressed="${i===zoom}" class="${zoom===i?'active':''}" data-key="zoom" data-val="${i}">${t}</button>`).join('')}</div></div>
+ <div id="mapbox"><svg viewBox="0 0 850 410" role="group" aria-label="Probe regions. The Atlas menu also lists all origins.">${layer}${points}${labels}</svg></div><div class="legend">${legend}</div></section>`;
+}
+
+const atlasModes=()=>pills('mode',['Median','Fastest','Model error','TCP paths']);
+const campaign=()=>select('source',[['warm','Warm connections'],['original','Original campaign']],'Campaign');
+function tcpAtlas(){
+ const {source,probe,destination,round}=state,{order,steps,palette}=data.charts, c=data[source];
+ const m=round?c.tcp_sessions[round-1]:c.tcp, ms=t=>t==null?'Missing':fmt(t,3)+' ms';
+ const go=m[probe][destination], back=m[destination][probe];
+ const x0=103, y0=96, pitch=17, width=order.length*pitch;
+ const x=i=>x0+pitch*order.indexOf(i), y=i=>y0+pitch*order.indexOf(i);
+ const style=on=>on?'fill="#4bdbbb" font-weight="700"':'fill="#bacbd8"';
+ const rows=order.map(i=>`<text x="95" y="${y(i)+12}" text-anchor="end" ${style(i===probe)}>${label(i)}</text>
+  <text transform="translate(${x(i)+12} 89) rotate(-90)" ${style(i===destination)}>${label(i)}</text>
+  ${order.map(j=>`<rect x="${x(j)}" y="${y(i)}" width="17" height="17" fill="${m[i][j]==null?'#cdd3da':shade(m[i][j],steps,palette)}" data-pair="${i},${j}" data-tip="${label(i)} → ${label(j)} · ${ms(m[i][j])}"/>`).join('')}`).join('');
+ const lines=Object.values(geo.groups).slice(1).map(g=>{const i=regions.findIndex(r=>r.id===g[0]);
+  return `<path d="M${x(i)} ${y0}v${width}M${x0} ${y(i)}h${width}" stroke="white" stroke-width=".8"/>`}).join('');
+ const matrix=`<div class="scroll"><svg class="matrix" viewBox="0 0 636 629" font-size="11" font-family="DM, sans-serif" role="img" aria-label="Directed TCP medians. Choose the probe and reference in the path controls for exact times.">
+  <g fill="#e3eff9" font-weight="700"><text x="8" y="52">To reference</text><text x="8" y="85">From probe</text></g>${rows}
+  <g pointer-events="none" fill="none">${lines}
+  <g stroke="white" stroke-width="1.8"><rect x="${x0}" y="${y(probe)}" width="${width}" height="17"/><rect x="${x(destination)}" y="${y0}" width="17" height="${width}"/></g>
+  <circle cx="${x(destination)+8.5}" cy="${y(probe)+8.5}" r="5.7" stroke="white" stroke-width="4"/><circle cx="${x(destination)+8.5}" cy="${y(probe)+8.5}" r="5.7" stroke="#a74026" stroke-width="2"/></g></svg></div>`;
+ const bins=palette.map((colour,i)=>`<span><i style="background:${colour}"></i>${i===0?'&lt; 5':i===steps.length?'325+':steps[i-1]+'–'+steps[i]}</span>`).join('');
+ const sessions=[[0,'All sessions'],...c.tcp_sessions.map((_,i)=>[i+1,'Session '+(i+1)])];
+ csv=[['campaign','session','probe','reference','median_ms','reverse_median_ms'],...order.flatMap(i=>order.map(j=>[source,round||'pooled',regions[i].id,regions[j].id,m[i][j],m[j][i]]))];
+ return intro('TCP reference paths','Read along a probe row to see how long it took to connect to each reference host.',[['31 × 31','Directed paths'],[round?(source==='warm'?5:10):'Pooled',round?'Attempts per path':'Over six sessions']])+
+ `<div class="row"><div class="tools">${campaign()}${select('round',sessions,'TCP session')}</div>${atlasModes()}</div>
+ <div class="columns paths"><section class="panel">${matrix}</section>
+ <aside class="panel side"><div class="row"><span class="eyebrow">Inspect a path</span><button id="swap">Swap direction ⇄</button></div>
+ <label>From probe${select('probe',locations,'From probe')}</label><label>To reference${select('destination',locations,'To reference')}</label>
+ <div class="mini" aria-live="polite"><div><strong>${ms(go)}</strong><small>Selected direction</small></div><div><strong>${ms(back)}</strong><small>Reverse direction</small></div></div>
+ <div class="rule"><b>Median connection time · ms</b><div class="bins">${bins}</div></div>
+ <small>Choose a square or use the menus. Darker cells are faster. White lines divide the 13 regional groups. Each diagonal cell connects separate hosts in the same region.</small>
+ ${source==='warm'&&round===4?'<div class="note">Osaka’s probe lost this TCP round. The grey cells have no time. Other probes could still reach the Osaka reference.</div>':''}
+ <div class="note">${source==='warm'&&round===1?'For the worked example in Section 6.2, compare Mexico Central’s path to N. Virginia with its local path.':'Each cell takes the median of the available attempts in the selected period.'} These are TCP connection times between AWS hosts. Supplier replies are measured separately.</div>
+ </aside></div>`;
+}
+
+function atlas(){
+ if(state.mode===3)return tcpAtlas();
+ const {source,supplier,origin,mode,order}=state,s=data[source].suppliers;
+ const vals=s.map(x=>x.median[origin]),fast=winner(s,origin),n=s.reduce((a,x)=>a+x.total,0);
+ const sort=ids.slice().sort((a,b)=>order==='name'?label(a).localeCompare(label(b)):order==='spread'?spread(b)-spread(a):s[supplier].median[a]-s[supplier].median[b]);
+ function spread(i){const v=s.map(x=>x.median[i]);return Math.max(...v)-Math.min(...v)}
+ const max=source==='warm'?350:1050;
+ const regionTable=`<div class="scroll"><table><thead><tr><th>Probe region</th>${s.map((x,i)=>`<th>${nameTag(i)}</th>`).join('')}<th>Spread</th></tr></thead><tbody>${sort.map(i=>`<tr class="${i===origin?'selected':''}"><td>${action(i)}<small>${regions[i].id}</small></td>${s.map((x,j)=>`<td style="background:rgba(70,188,159,${Math.max(.015,.17*(1-x.median[i]/max))})">${winner(s,i)===j?'✓ ':''}${fmt(x.median[i])}</td>`).join('')}<td>${fmt(spread(i))}</td></tr>`).join('')}</tbody></table></div>`;
+ csv=[['campaign','origin','supplier','n','median_ms','mean_ms','mean_signed_error_ms','s1','s2','s3','s4','s5','s6'],...sort.flatMap(i=>s.map((x,j)=>[source,regions[i].id,names[j],x.n[i],x.median[i],x.mean[i],residual(x,i),...x.sessions.map(a=>a[i])]))];
+ const partial=s.some(x=>x.n[origin]<(source==='warm'?36:48));
+ return intro('Latency atlas','Select a probe to compare supplier response times across six sessions.',[['31','AWS origins'],[s.length,'Suppliers'],[n.toLocaleString('en-US'),'Primary replies']])+
+ `<div class="row"><div class="tools">${campaign()}${mode!==1?pills('supplier',s.map((x,i)=>nameTag(i))):''}</div>${atlasModes()}</div>
+ <div class="columns">${mapView(s)}<aside class="panel side">
+ <div class="row"><span class="eyebrow">Selected origin</span><span class="micro">${regions[origin].id}</span></div>
+ ${select('origin',locations,'Select origin')}
+ <div><div class="row"><small>Pooled median · ms</small><small>${s.map(x=>x.n[origin]).every(n=>n===s[0].n[origin])?s[0].n[origin]+' per supplier':'33–36 per supplier'}</small></div>
+ ${bars(s.map((x,i)=>[nameTag(i),vals[i],i]),max)}</div>
+ <div class="rule"><div class="row"><b>Session medians</b><small>ms</small></div>${trend(s.map(x=>x.sessions.map(v=>v[origin])),cols,'Supplier medians by session in milliseconds')}<small>${partial?'Partial coverage. See Methods for the missing calls.':names[fast]+' recorded the lowest median here. The spread was '+fmt(spread(origin))+' ms.'}</small></div>
+ </aside></div>
+ <div class="note">${mode===2?'<b>Signed model error.</b> The map shows mean observed minus predicted latency over eligible held sessions. Positive values mean replies took longer than the single-reference model predicted. The fit uses inverse-mean weights.':mode===1?'<b>Fastest here.</b> Each colour identifies the lowest pooled supplier median at a measurement origin. The 31 regions have equal status, regardless of traffic.':'<b>Reading the map.</b> Dots mark the AWS probes that sent requests. A fast response does not establish where the backend runs. Use the regional zoom for nearby probes.'}</div>
+ <section class="panel section"><div class="row"><h2>All 31 origins</h2>${select('order',[['median',names[supplier]+' · fastest first'],['spread','Largest spread'],['name','Region name']],'Sort table')}</div><small>Median response time in milliseconds. A tick marks the fastest supplier in each row. Spread is slowest minus fastest.</small>${regionTable}</section>`;
+}
+
+
+function weightPanel(x,si,k,part){
+ const labels={inverse_mean:'Inverse mean',inverse_median:'Inverse median',absolute_ms:'Equal weight'};
+ const rows=Object.keys(labels).map(key=>{
+  const m=x.models[key][k], score=part(m), share=data.charts.europe[state.source][si][key];
+  return `<tr class="${state.weight===key?'selected':''}"><td><button data-key="weight" data-val="${key}" aria-pressed="${key===state.weight}">${labels[key]}</button></td>
+  <td data-label="Europe (8)"><div class="share"><div class="track"><div class="fill" style="--color:${cols[si]};width:${share}%"></div></div>${fmt(share)}%</div></td>
+  <td data-label="Pooled fit"><span>${m.sites.map(label).join(' + ')}</span></td><td data-label="MAPE">${fmt(score.mape,2)}%</td><td data-label="MAE">${fmt(score.mae,2)} ms</td></tr>`;
+ });
+ return `<section class="panel weights"><div class="row"><h2>Which errors count most?</h2><b>${nameTag(si)} · K = ${k+1}</b></div>
+ <p class="muted subhead">With equal weights, a 10 ms miss costs the same everywhere. With inverse median it costs ten times as much at 20 ms as at 200 ms. Inverse mean also reduces the influence of origins with occasional long waits.</p>
+ <div class="scroll"><table><thead><tr><th>Fit by</th><th>Weight on 8 European probes</th><th>Pooled references</th><th>Held MAPE</th><th>Held MAE</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
+ <small>Select a weighting to update this chapter. Bars show the share of total training weight in the pooled fit. The remaining weight goes to 23 other origins. Held errors give each tested origin one vote per session.</small></section>`;
+}
+function performancePage(){
+ const {supplier:si,weight,k,blocked,metric,source}=state, warm=source==='warm',sup=data[source].suppliers, x=sup[si], part=m=>blocked&&warm?m.blocked:m;
+ const score=m=>part(m)[metric], unit=metric==='mae'?' ms':'%', show=m=>fmt(score(m),2)+unit;
+ const selected=x.models[weight],m=selected[k],valid=part(m),idx=metric==='mape'?1:0;
+ const folds=selected.map(m=>part(m).folds.map(a=>a[idx]));
+ const top=Math.max(...sup.flatMap(x=>x.models[weight].map(score)));
+ const rows=sup.map((x,i)=>{
+  const set=x.models[weight],v=set.map(score);
+  return `<tr class="${i===si?'selected':''}"><td><button data-key="supplier" data-val="${i}">${nameTag(i)}</button></td>${set.map((a,j)=>`<td class="${score(a)===Math.min(...v)?'best':''}"><button style="border:none;background:none;font:inherit;padding:0;width:100%;color:inherit;text-align:right" data-fit="${i},${j}">${show(a)}<div class="track" style="height:5px;margin-top:5px"><div class="fill" style="--color:${cols[i]};width:${100*score(a)/top}%"></div></div></button></td>`).join('')}</tr>`;
+ });
+ csv=[['campaign','supplier','validation','weight','k','mae_ms','mape_pct','pooled_references','pooled_scale','pooled_intercept_ms'],...sup.flatMap((a,i)=>a.models[weight].map((b,j)=>[source,names[i],blocked&&warm?'group+session':'session',weight,j+1,part(b).mae,part(b).mape,b.sites.map(t=>regions[t].id).join(' '),b.scale,b.intercept]))];
+ const byOrigin=ids.map(i=>{
+  const p=valid.predictions.map(row=>row[i]), y=x.sessions.map((r,h)=>p[h]==null?null:r[i]);
+  const filter=a=>a.filter(t=>t!=null);
+  const obs=mean(filter(y)),pred=mean(filter(p)),err=mean(filter(p.map((v,h)=>v==null?null:Math.abs(v-y[h])*(idx?100/y[h]:1))));
+  return {i,obs,pred,err,n:filter(p).length};
+ }).sort((a,b)=>b.err-a.err);
+ const L=Math.max(warm?400:1200,Math.ceil(Math.max(...byOrigin.flatMap(v=>[v.obs,v.pred]))/100)*100);
+ let grid='';
+ for(let j=0;j<=4;j++)grid+=`<path stroke="#374552" d="M${51+j*96} 20V256M51 ${256-j*59}H435"/><text x="${51+j*96}" y="274" text-anchor="middle">${j*L/4}</text><text x="42" y="${260-j*59}" text-anchor="end">${j*L/4}</text>`;
+ const points=byOrigin.map(({i,obs,pred})=>`<circle data-origin="${i}" tabindex="0" role="button" aria-label="View ${label(i)}" data-tip="${label(i)} · ${fmt(obs)} observed · ${fmt(pred)} predicted" cursor="pointer" cx="${51+384*obs/L}" cy="${256-236*pred/L}" r="5" stroke="#fff" fill="${cols[si]}" fill-opacity=".83"/>`).join('');
+ const scatter=`<svg class="chart" viewBox="0 0 468 304" font-size="11" fill="#abc1d3" aria-label="Mean held prediction against observed median by region, in milliseconds">${grid}<path d="M51 256L435 20" stroke="#809ab3" stroke-dasharray="4 4"/>${points}<text transform="translate(12 139) rotate(-90)" text-anchor="middle">Predicted (ms)</text><text x="243" y="300" text-anchor="middle">Observed (ms)</text></svg>`;
+ const keyColors=['#c2dcff','#ff928b','#96c583'];
+ const counts={}; for(const sites of valid.selected){const tag=sites.map(label).join(' + ');counts[tag]=(counts[tag]||0)+1}
+ const frequent=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+ return intro('Model tests','Change the loss or the holdout design. Lower scores mean smaller prediction errors.',[['31','Candidates'],['4,991','Candidate sets']])+
+ `<div class="row"><div class="tools">${campaign()}${warm?pills('blocked',['Hold session','Hold group + session']):''}</div><div class="tools">${select('weight',[['inverse_mean','Fit · inverse mean'],['inverse_median','Fit · inverse median'],['absolute_ms','Fit · equal weight']],'Fitting weights')}${select('metric',[['mape','Score · MAPE (%)'],['mae','Score · MAE (ms)']],'Error metric')}</div></div>
+ <div class="columns duo">${box('Prediction errors',`<div class="scroll"><table><thead><tr><th>Supplier</th><th>K = 1</th><th>K = 2</th><th>K = 3</th></tr></thead><tbody>${rows.join('')}</tbody></table></div><small>Green marks the lowest score per row. Select any cell to inspect a model. Each K requires exactly that many references.</small>`,blocked&&warm?'Hold out each of 13 regional groups and one session together.':'Fit five sessions and predict the sixth, using its measured TCP paths.')}
+ ${box('Six held sessions',`<div class="row">${select('supplier',sup.map((x,i)=>[i,names[i]]),'Supplier')}<div class="keys">${keyColors.map((v,j)=>`<span><i class="dot" style="--color:${v}"></i>K = ${j+1}</span>`).join('')}</div></div>${trend(folds,keyColors,'Fold errors by K')}<small>${metric.toUpperCase()} in ${idx?'percent':'milliseconds'}. Folds share training data. The six values describe variation within this study.</small>`)}
+ </div>
+ ${weightPanel(x,si,k,part)}
+ <div class="note"><b>What does K mean?</b> It counts TCP reference regions in a nearest-path model. Increasing K changes the model and can worsen the fit. No score establishes a physical site count.</div>
+ <div class="columns duo">${box(names[si]+' · K = '+(k+1),`${pills('k',['K = 1','K = 2','K = 3'])}<div class="tabblock"><span class="eyebrow">All sessions pooled</span><h3 style="margin:9px 0">${m.sites.map(label).join(' + ')}</h3><p class="muted">${fmt(m.scale,3)} × shortest TCP time + ${fmt(m.intercept,2)} ms</p></div><div class="mini"><b>Held ${metric.toUpperCase()}</b><strong>${show(m)}</strong></div><div class="tabblock"><b>Most frequent validation fit</b><p>${frequent[0]} in ${frequent[1]} of ${valid.selected.length} fits.</p></div><small>The pooled references use all eligible measurements. Each held score comes from a separate refit on the corresponding training rows.</small>`)}
+ ${box('Observed and predicted',scatter,'One point per origin, averaged over its eligible sessions. The diagonal marks exact agreement. Select a point to open the atlas.')}</div>
+ ${box('Largest errors first',table(['Probe region','Sessions','Observed · ms','Predicted · ms',metric.toUpperCase()],byOrigin.map(v=>[action(v.i),v.n,fmt(v.obs),fmt(v.pred),fmt(v.err,2)+unit])),'Error is averaged after scoring each held session at the origin. The two latency columns are averages of session values.') }`;
+}
+function waterfall(){
+ const series=data.charts.waterfall, y=v=>191-v*215;
+ const grid=[0,.2,.4,.6,.8].map(v=>`<path d="M31 ${y(v)}H521" stroke="${v?'#364652':'#718691'}"/><text x="24" y="${y(v)+4}" text-anchor="end" fill="#b3c4d4">${fmt(v)}</text>`).join('');
+ const bars=series.map(([name,a,z,i],j)=>{
+  const x=72+81*j,d=z-a,top=y(Math.max(a,z)),total=j===series.length-1;
+  const colour=total?'#e3eff9':d>0?'#4bdbbb':'#ff967e',val=(!total&&d>0?'+':'')+fmt(d,3);
+  const tip=name+' · '+val+' percentage points',words=name.split(' ');
+  return `${total?'':`<path d="M${x+24} ${y(z)}h33" stroke="#809ab3"/>`}
+  <rect data-step="${j}" data-tip="${tip}" ${i==null?'':`data-origin="${i}" role="button" tabindex="0" aria-label="${tip}. Open in atlas."`} x="${x-24}" y="${top}" width="48" height="${Math.abs(d)*215}" rx="3" fill="${colour}"/>
+  <text class="digits" x="${x}" y="${d<0?y(z)+23:top-7}" fill="${colour}">${val}</text><text x="${x}" y="212">${words[0]}${words.length>1?`<tspan x="${x}" dy="15">${words[1]}</tspan>`:''}</text>`;
+ }).join('');
+ return `<div class="scroll"><svg class="plot" viewBox="0 0 530 236" font-size="13" text-anchor="middle" fill="#e3eff9" role="group" aria-label="Contributions to QSpider’s reduction in held session MAPE, in percentage points.">${grid}${bars}</svg></div>
+ <small>Teal steps reduce error. Mexico Central increases it. The last bar shows the net change. Select a named step to open its probe in the atlas.</small>`;
+}
+
+function slowPlot(){
+ const {points}=data.charts, x=t=>37+87*(t/1000-1), y=h=>34+29*(h-1);
+ const grid=[1,2,3,4,5,6].map(h=>`<path d="M${x(h*1000)} 19V193M37 ${y(h)}H472" stroke="#384754"/>
+  <text x="${x(h*1000)}" y="211">${h} s</text><text x="14" y="${y(h)+4}">S${h}</text>
+  <text x="507" y="${y(h)+4}">${points.filter(p=>p[0]===h).length}</text>`).join('');
+ const marks=points.map(([h,t,s,i,k,lane],j)=>{
+  const xx=x(t),yy=y(h)+lane*5.4;
+  const text=`${names[s]} · ${label(i)} · S${h} · sample ${k} · ${fmt(t,3)} ms`;
+  const attr=`data-event="${j}" data-tip="${text}" fill="${cols[s]}" role="button" tabindex="0" aria-label="${text}. Filter requests."`;
+  return s===2?`<circle cx="${xx}" cy="${yy}" r="4.6" ${attr}/>`:`<rect x="${xx-4.5}" y="${yy-4.5}" width="9" height="9" rx="1" ${attr}/>`;
+ }).join('');
+ return `<div class="keys"><span>${nameTag(2)}</span><span><i class="dot" style="--color:${cols[3]};border-radius:1px"></i>${names[3]}</span></div>
+ <div class="scroll"><svg class="plot" viewBox="0 0 548 220" font-size="13" fill="#adbfce" text-anchor="middle" role="group" aria-label="All 21 warm replies over one second by duration and session">
+ <text x="507" y="14">Count</text>${grid}${marks}</svg></div>
+ <small>Each mark is one reply. Nearby marks shift vertically within a session. Select a mark to filter the request table below. Filters affect the table only.</small>`;
+}
+
+function cases(){
+ const w=data.warm.suppliers, q=w[3], mods=x=>x.models.inverse_mean,c=q.checks;
+ const branch=state.story;
+ const shell=(title,lead,context,detail,extra='')=>intro('Case studies','Explore where a simple model works, and where the measurements challenge it.',[])+pills('story',['Hong Kong','Spain','QSpider','Singapore & Malaysia','Two campaigns','Forecasts','Known hosts'])+`<div class="columns duo"><article class="panel copy"><div class="eyebrow">Finding 0${branch+1} / 07</div><h2>${title}</h2>${lead}<div class="note">${context}</div></article>${detail}</div>${extra}`;
+ const pct=t=>fmt(t,2)+'%';
+ if(branch===0){
+  const s=w.map(x=>x.sessions.map(v=>v[1]));
+  csv=[['supplier','primary_ms','known_ms','repeat_ms','chain_less_acquisition_ms','block_ms',...s[0].map((_,h)=>'session_'+(h+1)+'_ms')],...w.map((x,i)=>[names[i],x.median[1],x.hk.known,x.hk.repeat,x.hk.chain,x.hk.block,...s[i]])];
+  return shell('In Hong Kong, the request matters',`<p>From Hong Kong, NodeFleet returned primary balances faster than Easy2Stake and Kalorius in all six sessions. Even NodeFleet’s slowest balance reply took less time than either peer’s fastest reply.</p><p>The order changes on the block controls. Kalorius beat NodeFleet in all twelve matched checks. QSpider had the lowest pooled primary median.</p>`,'A persistent difference can depend on the RPC method. Transport, caching, routing and service work remain entangled.',
+   box('Hong Kong · balance',`<div class="keys">${w.map((x,i)=>`<span>${nameTag(i)}</span>`).join('')}</div>${trend(s,cols,'Hong Kong primary medians in milliseconds')}${action(1,'Open Hong Kong in the atlas →')}`,'Session medians in milliseconds.'),
+   box('Method comparison',table(['Supplier','Balance','Known','Repeat','Chain*','Block'],csv.slice(1).map((r,i)=>[nameTag(i),...r.slice(1,6).map(v=>fmt(v,2))])),'Pooled Hong Kong medians in ms. *The initial chain check subtracts connection acquisition time. All other columns use the measured duration.'));
+ }
+ if(branch===1){
+  csv=[['supplier','omit_k1_mape','omit_k2_mape','test_spain_k1_mape','test_spain_k2_mape'],...w.map((x,i)=>[names[i],...x.checks.omitted[20].map(v=>v[1]),...x.checks.spain])];
+  return shell('Exclusion changes the question','<p>Remove Spain from both training and scoring, and the two-reference model can look better for the three Frankfurt-like profiles.</p><p>Now keep Spain as the test. Each fit must predict Spain without any supplier outcomes from that origin or the held session. The second reference incurs much larger errors.</p>','An omission measures influence on the remaining origins. A holdout tests whether the model travels.',
+   box('Predicting Spain',w.map((x,i)=>`<b>${nameTag(i)}</b>${bars(x.checks.spain.map((v,j)=>['K = '+(j+1),v,j]),100,'%')}`).join(''),'Mean absolute percentage error. Each of six held sessions gets equal weight.'),
+   box('Compare the two tests',table(['Supplier','Omit · K1','Omit · K2','Hold · K1','Hold · K2'],csv.slice(1).map((a,i)=>[nameTag(i),...a.slice(1).map(pct)])),'Session MAPE, inverse-mean fits. Candidate columns stay available.'));
+ }
+ if(branch===2){
+  const a=mods(q), p=i=>a.map(m=>mean(m.predictions.map(h=>h[i]).filter(v=>v!=null)));
+  const v=ids.map(i=>[i,q.median[i],...p(i).slice(0,2),data.example.gain_pp[i]]).sort((a,b)=>b[4]-a[4]);
+  csv=[['origin','pooled_median_ms','k1_mean_prediction_ms','k2_mean_prediction_ms','mape_gain_pp'],...v.map(([i,...z])=>[regions[i].id,...z])];
+  return shell('A distinct pattern for QSpider',`<p>QSpider was fastest at ${ids.filter(i=>winner(w,i)===3).length} of 31 origins. Its regional ranking correlates only 0.45–0.47 with the other suppliers. Northern Virginia is its fastest observed origin.</p><p>Adding Mexico Central to the fitted Virginia reference improves session MAPE by ${fmt(a[0].mape-a[1].mape,3)} percentage points. Most of the gain comes from three other origins. At Mexico Central, the mean held prediction moves from 87.35 to 32.34 ms. The observed session medians average 61.22 ms.</p>`,'The second path helps describe a pattern. The data leave the physical location of any second site unresolved.',
+   box('Where the error falls',waterfall()+jump(5,'Trace the example →'),'Reduction in held session MAPE from K1 to K2, in percentage points.'),
+   box('How much survives?',table(['Test','K = 1','K = 2'],[['Session',...a],['Group + session',...a.map(m=>m.blocked)],['Exclude Mexico candidate',...c.noMexico],['Remove three origins',...c.dropThree],['Free lower slope',...c.free]].map(([t,u,v])=>[t,pct(u.mape),pct(v.mape)]))+'<small>The three origins are N. California, Sydney and Oregon. Removing them is a post hoc sensitivity check. The free slope ranges from 0 to 4.</small>','Warm MAPE with inverse-mean weights.')+
+   box('All 31 contributions',table(['Origin','Pooled · ms','Mean K1 · ms','Mean K2 · ms','Gain · pp'],v.map(([i,y,b,d,e])=>[action(i),fmt(y,2),fmt(b,2),fmt(d,2),`<span class="${e>=0?'good':'bad'}">${fmt(e,3)}</span>`])),'Pooled medians use all replies. K1 and K2 are mean held predictions. Positive contributions reduce MAPE. Values sum to the overall improvement before rounding.'));
+ }
+ if(branch===3){
+  const z=data.comparison, bound=4*z.maxdiff;
+  csv=[['supplier','singapore_ms','malaysia_ms','difference_ms','model_bound_ms'],...w.map((x,i)=>[names[i],x.median[8],x.median[12],z.gap[i],bound])];
+  return shell('A gap that more references cannot fix',`<p>Across all 31 TCP columns the largest pooled difference between these two origins is ${fmt(z.maxdiff,3)} ms. Taking the smallest value over any shared set of columns cannot increase that bound.</p><p>The slope is at most four. The largest possible gap between predictions is therefore ${fmt(bound,2)} ms, even with more references. Three measured gaps exceed it by a wide margin.</p>`,'This tests the pooled model algebra. It does not rule out multiple sites or imply that the underlying network is impossible.',
+   box('Malaysia minus Singapore',bars(w.map((x,i)=>[nameTag(i),z.gap[i],i]),100)+`<div class="mini"><b>Maximum fitted gap</b><strong>${fmt(bound,2)} ms</strong></div>`,'Observed pooled primary medians, in ms.'),
+   box('Observed values',table(['Supplier','Singapore · ms','Malaysia · ms','Gap · ms'],csv.slice(1).map((a,i)=>[nameTag(i),...a.slice(1,4).map(t=>fmt(t,2))])),'The same intercept appears at both origins and cancels in the difference.'));
+ }
+ if(branch===5){
+  csv=[['supplier','past_mape','k1_mape','k2_mape','past_mae_ms','k1_mae_ms','k2_mae_ms'],...w.map((x,i)=>[names[i],...['mape','mae'].flatMap(field=>[x.checks.past,...x.checks.forward].map(a=>a[field]))])];
+  return shell('A forecast without a location',`<p>Use the first three sessions to predict the fourth, the first four to predict the fifth, then the first five to predict the last. The history forecast simply uses each origin’s earlier pooled median.</p><p>History wins on percentage and millisecond error for all four suppliers. A known origin’s past captures persistent response differences that the shared TCP model misses.</p>`,'These three forecasts concern familiar origins within one campaign. History cannot predict an unmeasured origin.',
+  box('Forecast error',w.map((x,i)=>`<b>${nameTag(i)}</b>${bars([['History',x.checks.past.mape,0],['K = 1',x.checks.forward[0].mape,1]],10,'%')}`).join(''),'Warm MAPE. Both reference models use only earlier TCP measurements.'),
+  box('Past-only forecasts',table(['Supplier','History · %','K1 · %','K2 · %','History · ms','K1 · ms','K2 · ms'],csv.slice(1).map((a,i)=>[nameTag(i),...a.slice(1,4).map(pct),...a.slice(4).map(t=>fmt(t,2))])),'Equal weight for the last three sessions. K1 and K2 use inverse-mean fitting.'));
+ }
+ if(branch===6){
+  const a=data.calibration,b=data.reverse_calibration;
+  csv=[['tcp_target','k1_correct_of_6','reversed_correct_of_6','k1_mape','k2_mape','most_common_k1'],...a.map((v,i)=>[regions[i].id,v.correct,b[i].correct,...v.scores.map(s=>s[1]),regions[v.selected.slice().sort((r,s)=>v.selected.filter(t=>t===s).length-v.selected.filter(t=>t===r).length)[0]].id])];
+  return shell('Known hosts expose mistakes',`<p>Imagine each of the 31 warm TCP reference hosts is an unknown target. Remove its local probe, then identify the host using the original campaign’s TCP matrix. K1 identifies 29 regions correctly in every session.</p><p>Jakarta is matched to Singapore, and Milan to Zurich, in all six tests. Five known single destinations get a lower MAPE with two references.</p>`,'This checks how well AWS TCP paths can predict other AWS TCP paths. It cannot give a probability that a supplier is in a particular region.',
+  box('Test in both directions',table(['Target','All six correct','K2 wins','Ties'],[a,b].map((v,i)=>[i?'Original':'Warm',v.filter(t=>t.correct===6).length+' / 31',v.filter(t=>t.scores[0][1]-t.scores[1][1]>1e-6).length,v.filter(t=>Math.abs(t.scores[0][1]-t.scores[1][1])<=1e-6).length]))+'<small>Both tests hold out the local probe and one target session. The candidate matrix is fixed to the other campaign. Ties use a tolerance of one millionth of a percentage point.</small>','All six correct counts target regions. K2 wins compare average MAPE.'),
+  box('Known target results',table(['TCP target','Correct · warm','Correct · reversed','Warm K1','Warm K2','Most common K1'],csv.slice(1).map((r,i)=>[label(i),r[1]+' / 6',r[2]+' / 6',pct(r[3]),pct(r[4]),regions.find(v=>v.id===r[5]).label])),'Warm target errors, plus recovery counts with the original campaign as the target.'));
+ }
+
+ const a=data.original.suppliers, z=data.comparison;
+ csv=[['supplier','region','original_ms','warm_ms','reduction_pct'],...a.flatMap((x,i)=>ids.map(j=>[names[i],regions[j].id,x.median[j],w[i].median[j],z.changes[i][j]]))];
+ return shell('Lower levels, similar geography',`<p>All 93 comparable origin and supplier medians were lower in the warm campaign. The median reduction was ${fmt(z.reduction)}%. Regional ranks changed much less.</p><p>Separate client processes in the original campaign and persistent connections in the second changed the timing conditions. Dates, workload and routes could also differ.</p>`,'The paired difference describes these two campaigns. It cannot isolate the effect of reusing connections.',
+  box('Rank agreement',table(['Supplier','Spearman ρ','Origins lower'],a.map((x,i)=>[nameTag(i),fmt(z.rank[i],4),z.changes[i].filter(t=>t>0).length+' / 31'])),'Within each common supplier, compare the order of 31 pooled regional medians. QSpider joined only the warm campaign.'),
+  pairedView()+box('Reduction by origin',table(['Origin',...a.map((v,i)=>nameTag(i))],ids.map(j=>[action(j),...z.changes.map(v=>pct(v[j]))])),'Each percentage uses the original median as its denominator.'));
+}
+
+
+function tails(){
+ const {who,region,session,cut}=state, s=data.warm.suppliers, all=[];
+ s.forEach((x,i)=>x.raw.forEach((v,h)=>v.forEach((samples,j)=>samples.forEach((t,k)=>{
+  if(t==null||(who!=='all'&&+who!==i)||(region!=='all'&&+region!==j)||(session!=='all'&&+session!==h))return;
+  let e=x.events.find(([r,m,z])=>r===j&&m===h+1&&z===k+1);
+  all.push([i,j,h+1,k+1,t,e?e[4]:null]);
+ }))));
+ const matched=all.filter(a=>a[4]>+cut).sort((a,b)=>b[4]-a[4]);
+ const sum=a=>a.reduce((t,r)=>t+r[4],0), share=all.length?100*sum(matched)/sum(all):0;
+ const tools=`<div class="tools">${select('who',[['all','All suppliers'],...s.map((x,i)=>[i,names[i]])],'Filter suppliers')}${select('region',[['all','All origins'],...locations],'Filter origins')}${select('session',[['all','All sessions'],...s[0].raw.map((_,i)=>[i,'Session '+(i+1)])],'Filter sessions')}${select('cut',[[1000,'Over 1 second'],[2000,'Over 2 seconds'],[500,'Over 500 ms'],[250,'Over 250 ms'],[0,'All valid replies']],'Response threshold')}<button id="reset">Reset</button></div>`;
+ csv=[['supplier','origin','session','sample','latency_ms','acquisition_if_over_1s_ms'],...matched.map(([i,j,...v])=>[names[i],regions[j].id,...v])];
+ const highlight=s.map((x,i)=>[nameTag(i),x.total,x.slow,x.slow_regions,fmt(x.p99),fmt(x.peak),fmt(x.time_share,2)+'%',fmt(x.trimmed_shift,3)]);
+ return intro('Slow replies','Inspect individual warm balance timings, including valid replies from partial cells.',[['21','Over a second'],['4,449','Valid replies']])+
+ `<div class="columns duo">${box('Where time accumulates',bars(s.map((x,i)=>[nameTag(i),x.time_share,i]),25,'%')+'<small>For NodeFleet, 18 of 1,113 replies accounted for almost one fifth of the measured primary time. The maximum shift in a regional median after removing them was below 1 ms.</small>','Share of each supplier’s summed response time spent on replies above one second.')}
+ ${box('All 21 replies over a second',slowPlot(),'Duration in seconds, grouped by warm session.')}</div>
+ <div class="note"><b>What a long wait shows.</b> All 21 used an existing connection. Recorded acquisition was under 0.12 ms. Five NodeFleet events occupy sample 3 of session 2, but those positions need not coincide in time. The data cannot separate network delay, queuing, retries behind a gateway or backend processing. Two unknown outcomes have no measured duration.</div>
+ <section class="panel section"><h2>Supplier profiles</h2><small>Full warm dataset. P99 uses linear interpolation. Shift is the largest absolute regional median change after excluding replies above one second.</small>${table(['Supplier','Valid','Over 1 s','Origins affected','P99 · ms','Max · ms','Time share','Shift · ms'],highlight)}</section>
+ <section class="panel section"><div class="row"><h2>Inspect requests</h2><span class="eyebrow">CSV exports all matches</span></div><div class="tabblock">${tools}</div><div class="mini"><div><strong>${matched.length} / ${all.length}</strong><small>Matching replies</small></div><div><strong>${fmt(share,2)}%</strong><small>Share of filtered time</small></div><div><strong>${matched.length?fmt(matched[0][4],2)+' ms':'—'}</strong><small>Longest match</small></div></div>
+ ${matched.length?table(['Supplier','Origin','Session','Sample','Response · ms','Acquisition · ms'],matched.slice(0,125).map(([i,j,h,k,v,ac])=>[nameTag(i),action(j),h,k,fmt(v,3),fmt(ac,4)])):'<p class="tabblock">No replies matched. Change the threshold or reset the filters.</p>'}
+ <small>${matched.length>125?'Showing the longest 125 replies. ':''}Acquisition details are embedded for replies above one second. The archive contains all available acquisition timings.</small></section>`;
+}
+const icon=(d)=>`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const icons=['M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M3 12h18M12 3c-6 5-6 13 0 18 6-5 6-13 0-18','M4 20V5M4 20h17M8 15l4-5 3 2 6-8','M4 5h16v14H4zM9 5v14M9 12h11','M2 12h5l3-8 4 16 3-8h5','M9 3h6M10 3v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3M8 14h8','M5 5h14M5 19h14M8 5l8 14M16 5l-3 6M8 19l3-6','M12 3a9 9 0 1 0 .1 0M12 11v6M12 7v.5'];
+const steps=[4,0,5,1,2,3,6];
+const jump=(i,txt,skin='')=>`<button class="${skin}" data-key="page" data-val="${i}">${txt}</button>`;
+const values=rows=>`<div class="tally">${rows.map(([k,v])=>`<span>${k}</span><b>${v}</b>`).join('')}</div>`;
+function pairedView(){
+ const j=state.compareAt, pairs=data.original.suppliers.map((a,i)=>[a.median[j],data.warm.suppliers[i].median[j]]);
+ const scale=Math.ceil(Math.max(...pairs.flat())/50)*50;
+ return `<section class="panel paired"><div class="row"><h2>Original vs warm</h2>${select('compareAt',locations,'Compare an origin')}</div>
+ <div class="pairkey"><i></i> Original <i></i> Warm · pooled medians</div>
+ ${pairs.map(([a,b],i)=>`<div class="pair"><div class="row"><b>${nameTag(i)}</b><span class="num"><em>${fmt(a)} → </em>${fmt(b)} ms</span></div>
+ <div class="range" role="img" aria-label="${names[i]} · ${fmt(data.comparison.changes[i][j])}% lower" data-tip="${label(j)} · ${names[i]} · ${fmt(data.comparison.changes[i][j])}% lower"><i style="--color:${cols[i]};--start:${100*b/scale}%;--span:${100*(a-b)/scale}%"></i></div></div>`).join('')}
+ <div class="row"><small>0 ms</small><small>${scale} ms</small></div>
+ <small>Each line links the two medians at one probe. QSpider joined only the warm campaign. Other conditions also changed between campaigns.</small></section>`;
+}
+function design(){
+ const s=data.warm.suppliers;
+ const rows=[['Suppliers',3,4],['Sessions',6,6],['Primaries per cell',8,6],['Valid replies',...['original','warm'].map(c=>data[c].suppliers.reduce((t,a)=>t+a.total,0))],['TCP timings',data.original.tcp_count,data.warm.tcp_count],['Eligible cells',data.original.eligible,data.warm.eligible]];
+ csv=[['measure','original','warm'],...rows];
+ const stats=[['AWS regions',31,0],['Suppliers',4,2],['Primary replies',(rows[3][1]+rows[3][2]).toLocaleString('en-US'),3],['TCP timings',(rows[4][1]+rows[4][2]).toLocaleString('en-US'),1]];
+ return `<div class="columns overview"><div class="statgrid">${stats.map(([key,v,k],i)=>`<div class="stat" style="--color:${cols[i]}"><small>${icon(icons[k])}${key}</small><strong>${v}</strong></div>`).join('')}</div>
+ ${mapView(s,true)}<section class="panel quick"><h2>Fastest warm probes</h2>
+ <p class="subhead muted">Each supplier’s fastest probe was the same in all six sessions. Backend locations remain unknown.</p>
+ ${table(['Supplier','Fastest probe','Median'],s.map((x,i)=>{const v=Math.min(...x.median),j=x.median.indexOf(v);return [nameTag(i),`<button data-quick="${i}" data-origin="${j}">${label(j)}</button>`,fmt(v,2)+' ms']}))}
+ <div class="signal"><strong>${fmt(data.comparison.reduction)}% lower</strong><p>Median reduction across ${data.comparison.lower} matched supplier and probe pairs. Every pair had a lower median in the warm campaign.</p>
+ <button data-compare="1">Compare campaigns →</button></div></section></div>
+ <div class="columns duo"><section class="panel campaign"><h2>Two measurement campaigns</h2>
+ <p class="subhead muted">The first started a client for every call. The follow-up checked that each timed request reused a connection to separate setup time from the response.</p>
+ ${table(['','Original','Warm'],rows.map(([k,a,b])=>[k,a.toLocaleString('en-US'),b.toLocaleString('en-US')]))}
+ <small>A cell is one supplier, origin and session. Every probe also timed connections to 31 separate AWS reference hosts.</small></section>${pairedView()}</div>
+ <section class="panel"><div class="row"><h2>Inside a warm session</h2><span class="micro">12 calls per supplier</span></div>
+ <div class="sequence">${[['01–03','Check the connection','Chain, block and balance'],['04–06','Time three replies','New account balances'],['07','Check consistency','Repeat the second balance'],['08–10','Time three more','New account balances'],['11–12','Check again','Known balance and block']].map(([n,t,v],i)=>`<div class="${i%2?'measured':''}"><small>${n}</small><b>${t}</b><small>${v}</small></div>`).join('')}</div>
+ <details><summary>What enters the sample?</summary><p>The timer runs from the transport call through receipt of the full response body. We keep valid primary replies and separate the six controls. The first three controls must pass and reuse must be visible, with no new DNS lookup or TLS handshake. Calls alternate suppliers at least five seconds apart, with at least twenty seconds between calls to one supplier.</p><p>Osaka lost its fourth TCP round. Its 12 valid balance replies stay in descriptive medians. QSpider retained three replies in Malaysia in session 5. The main fit includes that partial cell.</p></details></section>`;
+}
+function model(){
+ const {mexico,training_mean,training_median}=data.example,qs=data.warm.suppliers[3];
+ const y=qs.sessions[0][25],k=state.demo,m=mexico[k],err=t=>Math.abs(t-y)/y*100;
+ const samples=qs.raw[0][25].slice().sort((a,b)=>a-b);
+ csv=[['K','references','tcp_ms','scale','delay_ms','prediction_ms','observed_ms','error_pct'],...mexico.map((v,i)=>[i+1,v.sites.map(label).join(' + '),v.tcp,v.scale,v.intercept,v.prediction,y,err(v.prediction)])];
+ const marks=[['K2',mexico[1].prediction,1],['Median',y,2],['K1',mexico[0].prediction,0]];
+ const line=`<svg class="chart" viewBox="0 0 480 136" role="img" aria-label="Observed median ${fmt(y,2)} ms lies between the two predictions"><path d="M27 71H455" stroke="#667d8e"/>${[0,20,40,60,80,100].map(v=>`<path d="M${27+v*4.28} 66v10" stroke="#7d94a4"/><text x="${27+v*4.28}" y="100" fill="#afbdc9" text-anchor="middle">${v}</text>`).join('')}
+ ${marks.map(([n,v,j])=>`<g transform="translate(${27+v*4.28} 0)" fill="${j===2?cols[3]:j===k?'#61b1ff':'#99aab9'}" text-anchor="middle"><circle cy="71" r="${j===k?7:5}"/><text y="19" font-weight="700">${n}</text><text y="38">${fmt(v,2)}</text><path d="M0 46v18" stroke="currentColor" opacity=".4"/></g>`).join('')}<text x="240" y="129" text-anchor="middle" fill="#a9b9c9">Time in milliseconds</text></svg>`;
+ return intro('From a TCP path to a prediction','Follow one QSpider estimate from Mexico Central. Session 1 stays hidden during fitting.',[])+
+ `<div class="columns duo"><article class="panel"><span class="step">01 &nbsp; Fit sessions 2–6</span><h2>Find a matching latency pattern</h2>
+ <p class="subhead muted">For each origin, use its training median as the target. Test all sets of K references, taking the shortest TCP time to the selected set.</p>
+ ${values([['Training replies in Mexico',30],['Training median',fmt(training_median,3)+' ms'],['Training weight','1 / '+fmt(training_mean,3)]])}
+ <details><summary>What gets fitted?</summary><p>Choose the references, a common scale between 1 and 4 and a nonnegative delay to minimise weighted absolute error. The warm study gives each origin a weight equal to the reciprocal of its mean time.</p><p>K counts reference columns. Each column describes a measured path pattern. No coordinates go into the fit.</p></details></article>
+ <section class="panel"><span class="step">02 &nbsp; Predict session 1</span><div class="row"><h2>Change the reference set</h2>${pills('demo',['K = 1','K = 2'])}</div>
+ ${values([['Fitted references',m.sites.map(label).join(' + ')],['Shortest TCP path',fmt(m.tcp,3)+' ms'],['Fitted delay',fmt(m.intercept,3)+' ms']])}
+ <div class="formula">${fmt(m.scale,0)} × ${fmt(m.tcp,3)} + ${fmt(m.intercept,3)} = <b>${fmt(m.prediction,3)} ms</b></div>
+ <button id="paths">Inspect the TCP matrix →</button></section></div>
+ <div class="columns duo"><section class="panel"><span class="step">03 &nbsp; Reveal the replies</span><h2>Which prediction came closer?</h2>${line}
+ <small>Six sorted replies in ms &nbsp; ${samples.map((t,i)=>i===2||i===3?'<b class="good">'+fmt(t,3)+'</b>':fmt(t,3)).join(' · ')}. Average the middle two before rounding.</small></section>
+ <section class="panel"><span class="step">04 &nbsp; Score the error</span><h2>${fmt(err(m.prediction),2)}% off at this origin</h2>
+ <p class="subhead muted">Divide the absolute miss by the observed median. Average over the 31 origins to get session 1’s mean absolute percentage error (MAPE).</p>
+ ${table(['Test','K = 1','K = 2'],[['Mexico Central',...mexico.map(a=>fmt(err(a.prediction),2)+'%')],['Session 1',...qs.models.inverse_mean.slice(0,2).map(a=>fmt(a.folds[0][1],2)+'%')]])}
+ <small>K2 misses by more in Mexico, yet improves the average. The next step repeats the test for every session.</small></section></div>`;
+}
+function limits(){
+ const s=data.warm.suppliers;
+ const rows=s.map((x,i)=>[names[i],label(x.median.indexOf(Math.min(...x.median))),Math.min(...x.median),...['inverse_mean','absolute_ms'].map(k=>label(x.models[k][0].sites[0]))]);
+ csv=[['supplier','fastest_probe','median_ms','relative_reference','absolute_reference'],...rows];
+ return intro('What can we conclude?','The timing patterns are repeatable within these sessions. The underlying deployment remains unknown.',[])+
+ box('The fastest origin stays fixed as the fitted label changes',table(['Supplier','Fastest warm probe','Median · ms','Inverse mean · K1','Equal weights · K1'],rows.map(([n,o,t,a,b],i)=>[nameTag(i),o,fmt(t,2),a,b])),'Each supplier had the same fastest probe in all six warm sessions. Reference labels below use the pooled fit.')+
+ `<div class="kgrid">${[
+ ['Measured','Three suppliers were fastest from Frankfurt. QSpider was fastest from N. Virginia. Hong Kong’s ordering depended on the method queried.','Explore origins',0],
+ ['Conditional on the model','A second reference helps QSpider modestly. The benefit shrinks under geographical holdout. Known single destinations can also favour K2.','Inspect validation',1],
+ ['Unresolved','These timings cannot count servers or separate caches, routing and processing. Establishing a physical site would require independent evidence.','Review case studies',2]
+ ].map(([title,copy,link,i])=>`<div class="panel"><h2>${title}</h2><p class="muted subhead">${copy}</p>${jump(i,link+' →')}</div>`).join('')}</div>
+ <p class="muted">The study describes six sessions per campaign, one Ethereum workload and a fixed set of AWS origins. It does not estimate traffic-weighted performance or long-term stability.</p>`;
+}
+
+
+function render(){
+ el('tip').hidden=true;
+ const pos=steps.indexOf(state.page);
+ el('nav').innerHTML=steps.map(i=>`<button data-key="page" data-val="${i}" aria-current="${i===state.page?'page':'false'}" class="${i===state.page?'active':''}">${icon(icons[i])}${tabs[i]}</button>`).join('');
+ el('main').innerHTML=[atlas,performancePage,cases,tails,design,model,limits][state.page]()+`<div class="walk">${pos?jump(steps[pos-1],'← '+tabs[steps[pos-1]]):'<span class="muted">Start with the measured latencies</span>'}<span class="hint">${pos+1} of 7</span>${pos===6?jump(4,'Back to design ↑'):jump(steps[pos+1],tabs[steps[pos+1]]+' →','primary')}</div>`;
+ el('download').title='Export '+tabs[state.page]+' · '+(csv.length-1)+' rows';
+ document.title='Pocket MainNet · '+tabs[state.page];
+}
+function change(key,value){
+ state[key]=typeof state[key]==='number'?Number(value):String(value);
+ if(state.source==='original'&&state.supplier>2)state.supplier=0;
+ if(key==='source'){state.blocked=0}
+ if(key==='origin')state.zoom=0;
+ render();
+ if(key==='page'){window.scrollTo(0,0);document.querySelector('.nav .active')?.scrollIntoView({block:'nearest',inline:'center'})}
+ const t=el(key)||document.querySelector(`[data-key="${key}"][data-val="${value}"]`);
+ if(t)t.focus({preventScroll:true});
+}
+function exportView(){
+ const file=csv.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
+ const link=document.createElement('a'),url=URL.createObjectURL(new Blob([file],{type:'text/csv;charset=utf-8'}));
+ link.href=url;link.download='Pocket-'+[state.mode===3?'tcp-paths':'atlas','validation','case-'+(state.story+1),'requests','design','model','limits'][state.page]+'.csv';
+ document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function inspect(target){
+ const fromMap=state.page===0&&target.closest('#mapbox');
+ if(state.page>1)state.source='warm';
+ if(state.page===4)state.mode=0;
+ if(state.mode===3)state.mode=0;
+ if(state.page===2&&state.story===2){state.supplier=3;state.mode=0}
+ state.origin=Number(target.dataset.origin);state.page=0;
+ if(!fromMap)state.zoom=0;
+ render();
+ if(!fromMap){window.scrollTo(0,0);el('origin').focus({preventScroll:true})}
+ else document.querySelector(`#mapbox [data-origin="${state.origin}"]`)?.focus({preventScroll:true});
+}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,[data-origin],[data-pair],[data-event]');
+ if(!t)return;
+ const d=t.dataset;
+ if(d.compare){state.story=4;change('page',2)}
+ else if(d.quick!=null){state.supplier=Number(d.quick);inspect(t)}
+ else if(d.key)change(d.key,d.val);
+ else if(d.origin!=null)inspect(t);
+ else if(d.pair){
+  [state.probe,state.destination]=d.pair.split(',').map(Number);
+  const offset=t.closest('.scroll').scrollLeft;
+  render();document.querySelector('.paths .scroll').scrollLeft=offset;
+ }
+ else if(t.id==='paths'){
+  Object.assign(state,{source:'warm',mode:3,probe:25,destination:27,round:1});
+  change('page',0);
+ }
+ else if(t.id==='swap'){
+  [state.probe,state.destination]=[state.destination,state.probe];render();el('swap').focus({preventScroll:true});
+ }
+ else if(d.event!=null){
+  const [h,,s,i]=data.charts.points[d.event];
+  Object.assign(state,{who:String(s),region:String(i),session:String(h-1),cut:'1000'});
+  render();el('who').focus({preventScroll:true});el('who').scrollIntoView({block:'center'});
+ }
+ else if(d.fit){[state.supplier,state.k]=d.fit.split(',').map(Number);render();document.querySelector('[data-key="k"]').scrollIntoView({block:'center'})}
+ else if(t.id==='method')el('info').showModal();
+ else if(t.id==='close')el('info').close();
+ else if(t.id==='download')exportView();
+ else if(t.id==='reset'){Object.assign(state,{who:'all',region:'all',session:'all',cut:'1000'});render();el('who').focus({preventScroll:true})}
+});
+document.addEventListener('change',e=>{if(e.target.dataset.change)change(e.target.dataset.change,e.target.value)});
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('svg [data-origin]')&&['Enter',' '].includes(e.key)){e.preventDefault();inspect(e.target)}
+ if(e.target.matches('[data-event]')&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
+ if(e.key==='Escape')el('tip').hidden=true;
+});
+function tooltip(e){
+ const t=e.target.closest('[data-tip]'),tip=el('tip');
+ if(!t){tip.hidden=true;return}
+ tip.textContent=t.dataset.tip;tip.hidden=false;
+ const pos=t.getBoundingClientRect();
+ tip.style.left=Math.max(6,Math.min(innerWidth-tip.offsetWidth-8,(e.clientX||pos.left)+12))+'px';
+ tip.style.top=Math.max(6,Math.min(innerHeight-tip.offsetHeight-8,(e.clientY||pos.top)-42))+'px';
+}
+document.addEventListener('pointermove',tooltip);
+document.addEventListener('focusin',tooltip);
+document.addEventListener('focusout',()=>el('tip').hidden=true);
+document.addEventListener('scroll',()=>el('tip').hidden=true,true);
+el('provenance').innerHTML=Object.entries(geo.groups).map(([k,r])=>`<small><b>${k}</b> · ${r.map(a=>regions.find(x=>x.id===a).label).join(', ')}</small>`).join('')+`<p>Original SHA-256</p><small class="code">${data.original.digest}</small><p>Warm SHA-256</p><small class="code">${data.warm.digest}</small>`;
+render();
+</script>
+</body>
+</html>
